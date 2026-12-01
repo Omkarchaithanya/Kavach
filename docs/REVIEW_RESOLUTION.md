@@ -1,0 +1,14 @@
+# Implementation review remediation
+
+The independent read-only review in `../implementation-review.md` is preserved as a historical pre-remediation report. The original verdict was Request Changes. The following response is the implementer's verified remediation record, not a new independent approval.
+
+| Finding | Resolution | Evidence |
+|---|---|---|
+| Hidden commit flag in retry ledger | Removed `duplicate=true/false`; the public retry observation is identical in the two original hidden worlds. Private state stays private while actual lookup observations remain public evidence. | Post-retry paired-world regression in `server/agent.test.ts` passes. |
+| Unbounded anonymous model work | All model-backed recovery/triage/evaluation HTTP work acquires an in-memory cost lease. Two concurrent jobs, no queue, 120 client request units/hour and 200 global units/hour. Evaluation reserves 100 units. Leases release only when computation finishes, not merely when a client disconnects. Workbench JSON is parsed with a 32 KiB cap before generic parsers. | Four `server/budget.test.ts` tests pass, including mocked HTTP 429 before a third provider call and HTTP 413. Direct final HTTP check also confirms 413. No real model calls were used for these tests. |
+| Different manifest hashes for the same JSONL file | Generator and manifest use a shared canonical JSONL serializer and emitted-byte SHA-256 helper, including the trailing newline. | Every split's `rows` and `files` hash matches its actual JSONL bytes; regression test passes. |
+| Ambiguous KAVACH gold versus final gate | Manifest/data card explicitly declare KAVACH completions as raw proposals validated by `triageModelSchema`, not `TriageResult` final dispatches. Current labels include runtime-derived missing evidence. A legitimate no-action proposal may still be escalated. | Async regression covers all four authored KAVACH fixtures: proposed recommendation and missing evidence agree with the declared raw-proposal contract. Data lab explains the distinction. |
+
+After these corrections: `pnpm test` passed **32/32 tests across five files**, `pnpm check` passed, and `pnpm build` passed. The seven non-live HTTP integration checks were rerun successfully; the earlier nine-check run with two actual hosted calls is preserved separately. Dataset artifacts were regenerated after canonical serialization was fixed.
+
+Limits remain: these are temporary per-process demo guards, not persistent rate control or authenticated user identity. Proxy-shared addresses can share the conservative client budget. Provider retries may add requests to a reserved logical invocation unit. Durable multi-user deployment, account authentication, a final independent benchmark, human-reviewed labels, and comprehensive privacy validation remain pending.

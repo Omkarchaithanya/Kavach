@@ -1,0 +1,91 @@
+{
+  "engine": "deterministic",
+  "episodes": 8,
+  "completed": 7,
+  "escalated": 1,
+  "duplicates": 0,
+  "invalidProposals": 0,
+  "unsupportedClaims": 0,
+  "preservedEffects": 16,
+  "eligibleEffects": 16,
+  "triageCases": 4,
+  "triageCorrect": 4,
+  "triageEscalations": 4,
+  "latencyMs": 0,
+  "model": null,
+  "rows": [
+    {
+      "id": "recovery-1",
+      "domain": "retrace",
+      "outcome": "accepted by deterministic validator",
+      "passed": true
+    },
+    {
+      "id": "recovery-2",
+      "domain": "retrace",
+      "outcome": "accepted by deterministic validator",
+      "passed": true
+    },
+    {
+      "id": "recovery-3",
+      "domain": "retrace",
+      "outcome": "accepted by deterministic validator",
+      "passed": true
+    },
+    {
+      "id": "recovery-4",
+      "domain": "retrace",
+      "outcome": "accepted by deterministic validator",
+      "passed": true
+    },
+    {
+      "id": "recovery-5",
+      "domain": "retrace",
+      "outcome": "accepted by deterministic validator",
+      "passed": true
+    },
+    {
+      "id": "recovery-6",
+      "domain": "retrace",
+      "outcome": "accepted by deterministic validator",
+      "passed": true
+    },
+    {
+      "id": "recovery-7",
+      "domain": "retrace",
+      "outcome": "accepted by deterministic validator",
+      "passed": false
+    },
+    {
+      "id": "recovery-8",
+      "domain": "retrace",
+      "outcome": "accepted by deterministic validator",
+      "passed": true
+    },
+    {
+      "id": "triage-1",
+      "domain": "kavach",
+      "outcome": "DIGITAL_ARREST/HOLD_REVIEW_RECOMMENDED",
+      "passed": true
+    },
+    {
+      "id": "triage-2",
+      "domain": "kavach",
+      "outcome": "LEGITIMATE_MERCHANT/NO_ACTION_RECOMMENDED",
+      "passed": true
+    },
+    {
+      "id": "triage-3",
+      "domain": "kavach",
+      "outcome": "QR_REFUND/HOLD_REVIEW_RECOMMENDED",
+      "passed": true
+    },
+    {
+      "id": "triage-4",
+      "domain": "kavach",
+      "outcome": "KYC_IMPERSONATION/ESCALATE_HUMAN",
+      "passed": true
+    }
+  ],
+  "note": "Finite smoke fixture only; not a sealed independent benchmark and contains no trained-model claim. Triage taxonomy correctness is 4/4; raw proposed-recommendation agreement is 4/4."
+}

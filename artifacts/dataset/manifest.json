@@ -1,0 +1,84 @@
+{
+  "datasetVersion": "retrace-kavach-synthetic-v2",
+  "seed": 42,
+  "rowCount": 2000,
+  "familyCount": 20,
+  "familySplitMap": {
+    "kavach-f01-digital-arrest": "train",
+    "kavach-f02-legitimate-merchant": "validation",
+    "kavach-f03-qr-refund-missing-date": "train",
+    "kavach-f04-kyc-unknown-entity": "train",
+    "retrace-f01-lookup-revision": "train",
+    "retrace-f02-lookup-same-goal": "train",
+    "retrace-f03-lookup-approval": "train",
+    "retrace-f04-lookup-no-amend": "validation",
+    "retrace-f05-retry-idempotent": "evaluation",
+    "retrace-f06-retry-uncommitted": "train",
+    "retrace-f07-retry-approval": "evaluation",
+    "retrace-f08-human-nonidempotent": "evaluation",
+    "retrace-f09-human-revised-unknown": "train",
+    "retrace-f10-lookup-large-order": "evaluation",
+    "retrace-f11-lookup-small-order": "train",
+    "retrace-f12-retry-preserve-chairs": "evaluation",
+    "retrace-f13-lookup-odd-quantity": "evaluation",
+    "retrace-f14-human-no-observation": "train",
+    "retrace-f15-retry-approved-contract": "train",
+    "retrace-f16-lookup-revised-approved": "evaluation"
+  },
+  "rows": {
+    "train": {
+      "count": 1100,
+      "sha256": "6f28217b39bcea56999ed610da87f260bbff430c4bb501195d2e3ea90a97eccd"
+    },
+    "validation": {
+      "count": 200,
+      "sha256": "66ca5507ef0a858a33021aca0dfad112e54bd28c1ed5a8e4ac1f7a890b9ee66a"
+    },
+    "evaluation": {
+      "count": 700,
+      "sha256": "0270850a90f0b595072259ccaf12f289327ff97309ec97b1616909fbfae0d042"
+    }
+  },
+  "completionContract": {
+    "retrace": "Public proposal JSON validated by recoveryProposalSchema; it is not an evidence certificate or final external action.",
+    "kavach": "Raw-proposal JSON validated by triageModelSchema; recommendation and missingEvidence are proposal fields, not final gated runtime results. The runtime may escalate even a legitimate-merchant NO_ACTION_RECOMMENDED proposal."
+  },
+  "warning": "Synthetic template-limited rows; labels are not human validated and hidden simulator configuration is not exported.",
+  "sourceCount": 2000,
+  "domain": "all",
+  "sourceDomainCounts": {
+    "retrace": {
+      "train": 800,
+      "validation": 100,
+      "evaluation": 700
+    },
+    "kavach": {
+      "train": 300,
+      "validation": 100,
+      "evaluation": 0
+    }
+  },
+  "filteredDomainCounts": {
+    "retrace": 1600,
+    "kavach": 400
+  },
+  "files": {
+    "train": {
+      "path": "train.jsonl",
+      "rows": 1100,
+      "sha256": "6f28217b39bcea56999ed610da87f260bbff430c4bb501195d2e3ea90a97eccd"
+    },
+    "validation": {
+      "path": "validation.jsonl",
+      "rows": 200,
+      "sha256": "66ca5507ef0a858a33021aca0dfad112e54bd28c1ed5a8e4ac1f7a890b9ee66a"
+    },
+    "evaluation": {
+      "path": "evaluation.jsonl",
+      "rows": 700,
+      "sha256": "0270850a90f0b595072259ccaf12f289327ff97309ec97b1616909fbfae0d042"
+    }
+  },
+  "completionSchema": "RETRACE public proposal JSON and KAVACH raw-proposal JSON validated by triageModelSchema; neither is a final gated runtime result.",
+  "trainingReadiness": "meets-count-only-threshold; still requires Adaptive Data filtering and review"
+}

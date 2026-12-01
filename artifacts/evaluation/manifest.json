@@ -1,0 +1,13 @@
+{
+  "evaluator": "retrace-kavach-smoke-v1",
+  "engine": "deterministic",
+  "summary": "summary.json",
+  "results": {
+    "path": "results.jsonl",
+    "sha256": "d512cbe8c28022d2a9c09ffb0fe1648edc8f9b54bd60ecec8722f0e2f3799462",
+    "rows": 12
+  },
+  "note": "Finite smoke fixture only; not a sealed independent benchmark and contains no trained-model claim. Triage taxonomy correctness is 4/4; raw proposed-recommendation agreement is 4/4.",
+  "independentBenchmark": false,
+  "trainedModelClaim": false
+}
