@@ -24,6 +24,7 @@ import { challengeArtifact, challengeEvidence } from "./challenge";
 import { evaluateIntentControl } from "./intentEvaluation";
 import { hygieneEvidence } from "./hygieneEvidence";
 import { runStressLab } from "./stressLab";
+import { modelLifecycleEvidence } from "./modelLifecycle";
 
 export const workbenchRouter = Router();
 
@@ -369,6 +370,21 @@ workbenchRouter.post("/evaluation/stress", async (req, res) => {
     );
   } finally {
     release();
+  }
+});
+
+workbenchRouter.get("/model-lifecycle", async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  if (Object.keys(req.query).length > 0)
+    return sendError(res, 400, "model lifecycle accepts no caller parameters");
+  try {
+    return res.json(await modelLifecycleEvidence());
+  } catch {
+    return sendError(
+      res,
+      503,
+      "model lifecycle evidence unavailable; no training or readiness is inferred"
+    );
   }
 });
 

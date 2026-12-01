@@ -1,0 +1,39 @@
+{
+  "schema": "retrace.model-lifecycle.v1",
+  "observedAt": "2026-12-01T17:32:05.705018+00:00",
+  "source": "adaption-connector-snapshot",
+  "account": {
+    "datasetCount": 0,
+    "trainingRunCount": 0
+  },
+  "trainingSeed": {
+    "status": "preparing",
+    "rowCount": null,
+    "datasetId": null,
+    "sha256": null
+  },
+  "adaptiveData": {
+    "status": "not_started",
+    "runId": null,
+    "estimatedCredits": null,
+    "effectiveRows": null
+  },
+  "autoscientist": {
+    "status": "not_started",
+    "runId": null,
+    "baseModel": null,
+    "bestWinRate": null
+  },
+  "visualize": {
+    "status": "not_used"
+  },
+  "weights": {
+    "status": "not_available"
+  },
+  "inference": {
+    "source": "rules_or_hosted_demo",
+    "trainedModelActive": false,
+    "hostedModel": "gpt-6.1-sol"
+  },
+  "nextAction": "Prepare the separate checked RETRACE training seed, import training rows only, then request an Adaptive Data credit estimate. No model has been trained."
+}
