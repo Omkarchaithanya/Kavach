@@ -1,29 +1,962 @@
-import { useState } from "react";
-import { Database, Download } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  AlertCircle,
+  ArrowDownToLine,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  Download,
+  FileCheck2,
+  Fingerprint,
+  Hash,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import type { DatasetProfileResult, DatasetProfileRow } from "@shared/dataset";
 import type { DatasetRow } from "@shared/workbench";
 import { api, download, jsonl } from "@/lib/workbench";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Action, Empty, ErrorNotice, Field, Label, Metric, Panel, Status } from "@/components/WorkbenchUI";
+import "@/components/DatasetLab.css";
+
+type Domain = DatasetRow["domain"];
+type Split = DatasetRow["split"];
+type FilterKey = "task" | "stage" | "familyId" | "split";
+type ExportDigest = { label: string; digest: string };
+
+const DEFAULT_SEED = 20261201;
+const PAGE_SIZE = 100;
+const SPLITS: Split[] = ["train", "validation", "evaluation"];
+
+function formatNumber(value: number) {
+  return new Intl.NumberFormat("en-US").format(value);
+}
+
+function shortHash(value: string) {
+  return value.length > 22 ? `${value.slice(0, 12)}…${value.slice(-8)}` : value;
+}
+
+async function sha256(value: string) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), byte =>
+    byte.toString(16).padStart(2, "0")
+  ).join("");
+}
+
+function FieldLabel({ children }: { children: React.ReactNode }) {
+  return <span className="dataset-lab__field-label">{children}</span>;
+}
+
+function MetricCard({
+  label,
+  value,
+  note,
+  accent = false,
+}: {
+  label: string;
+  value: string | number;
+  note: string;
+  accent?: boolean;
+}) {
+  return (
+    <article
+      className={`dataset-lab__metric ${accent ? "dataset-lab__metric--accent" : ""}`}
+    >
+      <FieldLabel>{label}</FieldLabel>
+      <strong>{value}</strong>
+      <span>{note}</span>
+    </article>
+  );
+}
+
+function SplitBar({
+  label,
+  count,
+  total,
+}: {
+  label: string;
+  count: number;
+  total: number;
+}) {
+  const width = total > 0 ? Math.max(3, Math.round((count / total) * 100)) : 0;
+  return (
+    <div className="dataset-lab__split-row">
+      <div className="dataset-lab__split-label">
+        <span>{label}</span>
+        <b>{formatNumber(count)}</b>
+      </div>
+      <div className="dataset-lab__bar" aria-hidden="true">
+        <i style={{ width: `${width}%` }} />
+      </div>
+    </div>
+  );
+}
+
 export default function Dataset() {
-  const [seed, setSeed] = useState(42); const [count, setCount] = useState(2000);
-  const [rows, setRows] = useState<DatasetRow[]>([]); const [busy, setBusy] = useState(false); const [error, setError] = useState<string | null>(null);
-  const [split, setSplit] = useState<"all" | DatasetRow["split"]>("all");
-  const [domain, setDomain] = useState<"all" | DatasetRow["domain"]>("all");
-  const [selected, setSelected] = useState<DatasetRow | null>(null);
-  async function generate() { setBusy(true); setError(null); try { const data = await api.dataset(seed, count); setRows(data.rows); setSelected(data.rows[0] || null); } catch (e) { setError(e instanceof Error ? e.message : "Generation failed."); } finally { setBusy(false); } }
-  const visible = rows.filter(r => (split === "all" || r.split === split) && (domain === "all" || r.domain === domain));
-  const sizes = (s: DatasetRow["split"]) => rows.filter(r => r.split === s).length;
-  const partitionChart = (["train", "validation", "evaluation"] as const).map(name => ({ name, rows: sizes(name) }));
-  const actionCounts = new Map<string, number>();
-  rows.forEach(row => { try { const label = JSON.parse(row.completion).operation || JSON.parse(row.completion).scamType || "OTHER"; actionCounts.set(label, (actionCounts.get(label) || 0) + 1); } catch { actionCounts.set("UNPARSEABLE", (actionCounts.get("UNPARSEABLE") || 0) + 1); } });
-  const actionChart = [...actionCounts].map(([name, total]) => ({ name: name.replaceAll("_", " "), rows: total }));
-  return <>
-    <div className="page-heading"><div><Label>03 / original data lab</Label><h1>Author the behaviour.<br /><em>Inspect every row.</em></h1><p>Seeded, synthetic examples for both agents. Families stay together across training, validation, and evaluation partitions.</p></div><div className="heading-aside"><Status>Template-limited prototype</Status><span className="mono">DATA / GENERATOR v2</span></div></div>
-    <ErrorNotice error={error} />
-    <Panel title="Generate a reproducible dataset" number="A"><div className="generation-bar"><Field label="Random seed"><input type="number" min="0" max="2147483647" value={seed} onChange={e => setSeed(Number(e.target.value))} disabled={busy} /></Field><Field label="Total rows / maximum 2,000"><input type="number" min="100" max="2000" step="100" value={count} onChange={e => setCount(Number(e.target.value))} disabled={busy} /></Field><Action busy={busy} disabled={count < 100 || count > 2000 || !Number.isInteger(count) || !Number.isInteger(seed)} onClick={() => void generate()}>Generate & inspect</Action>{rows.length > 0 && <button className="text-button" onClick={() => download("retrace-kavach-all.jsonl", jsonl(rows), "application/x-ndjson")}><Download size={15} />Export all JSONL</button>}</div></Panel>
-    <div className="metric-row"><Metric label="Training" value={rows.length ? sizes("train") : "—"} detail="Mixed sample / not per-domain SFT-ready" /><Metric label="Validation" value={rows.length ? sizes("validation") : "—"} detail="Tune against this partition only" /><Metric label="Evaluation" value={rows.length ? sizes("evaluation") : "—"} detail="Synthetic partition, not sealed benchmark" /><Metric label="Scenario families" value={rows.length ? new Set(rows.map(r => r.familyId)).size : "—"} detail="Grouped before expansion" /></div>
-    {rows.length > 0 && <Panel title="Distributions backed by generated rows" number="AUDIT"><div className="dataset-charts"><div><Label>Family-separated partitions / row counts</Label><ResponsiveContainer width="100%" height={235}><BarChart data={partitionChart} margin={{ top: 20, right: 10, bottom: 10, left: -15 }}><CartesianGrid stroke="var(--line)" vertical={false} /><XAxis dataKey="name" tick={{ fill: "var(--muted)", fontSize: 10 }} /><YAxis allowDecimals={false} tick={{ fill: "var(--muted)", fontSize: 10 }} /><Tooltip contentStyle={{ background: "var(--paper)", borderColor: "var(--line)", color: "var(--foreground)", fontSize: 11 }} /><Bar dataKey="rows" fill="var(--green)" radius={[3, 3, 0, 0]} maxBarSize={50} /></BarChart></ResponsiveContainer></div><div><Label>Gold proposal distribution / row counts</Label><ResponsiveContainer width="100%" height={235}><BarChart data={actionChart} layout="vertical" margin={{ top: 12, right: 18, bottom: 10, left: 0 }}><XAxis type="number" allowDecimals={false} tick={{ fill: "var(--muted)", fontSize: 9 }} /><YAxis type="category" dataKey="name" width={135} tick={{ fill: "var(--muted)", fontSize: 8 }} /><Tooltip contentStyle={{ background: "var(--paper)", borderColor: "var(--line)", fontSize: 11 }} /><Bar dataKey="rows" fill="var(--green)" radius={[0, 3, 3, 0]} maxBarSize={16} /></BarChart></ResponsiveContainer></div></div></Panel>}
-    {rows.length ? <div className="dataset-layout"><Panel title="Row-level audit" number="B"><div className="filter-bar"><select aria-label="Filter partition" value={split} onChange={e => setSplit(e.target.value as typeof split)}><option value="all">All partitions</option><option>train</option><option>validation</option><option>evaluation</option></select><select aria-label="Filter domain" value={domain} onChange={e => setDomain(e.target.value as typeof domain)}><option value="all">Both domains</option><option>retrace</option><option>kavach</option></select><span className="mono">{visible.length} rows</span></div><div className="dataset-rows">{visible.slice(0, 100).map(row => <button className={`dataset-row ${selected?.id === row.id ? "selected" : ""}`} key={row.id} onClick={() => setSelected(row)}><div><strong>{row.id}</strong><small>{row.familyId}</small></div><span className="tag">{row.domain}</span><span className="mono">{row.split}</span></button>)}</div>{visible.length > 100 && <p className="micro-note inset">Showing the first 100 matching rows. Export includes all matching data.</p>}<div className="split-exports">{(["train", "validation", "evaluation"] as const).map(s => <button key={s} className="text-button" onClick={() => download(`${s}.jsonl`, jsonl(rows.filter(r => r.split === s && (domain === "all" || r.domain === domain))), "application/x-ndjson")}><Download size={13} />{s}.jsonl</button>)}</div></Panel><Panel title="Prompt and gold next step" number="C">{selected ? <div className="panel-body row-inspector"><Label>{selected.id} / {selected.split}</Label><h3>Public model input</h3><pre>{selected.prompt}</pre><h3>Expected completion</h3><pre>{selected.completion}</pre><p className="micro-note">Recovery targets are runtime-validated proposals. Triage targets use the raw model-proposal schema, not final gated dispatches. Missing-evidence gates can still escalate a no-action proposal. Labels are not human validated; hidden state is excluded.</p></div> : <Empty title="Choose a row" detail="Inspect a prompt and its gold next step." />}</Panel></div> : <Panel title="No generated rows yet" number="B"><Empty icon={<Database size={30} />} title="Start with a seed, not a claim" detail="Generate the dataset to see actual distributions and examples. No charts or row counts are fabricated." /></Panel>}
-    <div className="principle-note"><Label>Before training</Label><p>The mixed sample does not meet the 1,000-effective-row SFT minimum for either separate domain. These templates are a reproducible starting point, not an independently authored final benchmark or proof of language coverage. Audit near-duplicates and labels in Adaptive Data and Visualize. Author and freeze independent evaluation families before model selection.</p></div>
-  </>;
+  const [domain, setDomain] = useState<Domain>("retrace");
+  const [seed, setSeed] = useState(DEFAULT_SEED);
+  const [profile, setProfile] = useState<DatasetProfileResult | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [filters, setFilters] = useState({
+    task: "all",
+    stage: "all",
+    familyId: "all",
+    split: "all",
+  });
+  const [page, setPage] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState<string | null>(null);
+  const [exportDigest, setExportDigest] = useState<ExportDigest | null>(null);
+
+  const rows = profile?.rows ?? [];
+  const selected = selectedId
+    ? (rows.find(row => row.id === selectedId) ?? null)
+    : null;
+
+  const options = useMemo(
+    () => ({
+      task: Array.from(new Set(rows.map(row => row.metadata.task))).sort(),
+      stage: Array.from(new Set(rows.map(row => row.metadata.stage))).sort(),
+      familyId: Array.from(new Set(rows.map(row => row.familyId))).sort(),
+    }),
+    [rows]
+  );
+
+  const visibleRows = useMemo(
+    () =>
+      rows.filter(
+        row =>
+          (filters.task === "all" || row.metadata.task === filters.task) &&
+          (filters.stage === "all" || row.metadata.stage === filters.stage) &&
+          (filters.familyId === "all" || row.familyId === filters.familyId) &&
+          (filters.split === "all" || row.split === filters.split)
+      ),
+    [filters, rows]
+  );
+
+  const pageCount = Math.max(1, Math.ceil(visibleRows.length / PAGE_SIZE));
+  const pageRows = visibleRows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  const pageStart = visibleRows.length === 0 ? 0 : page * PAGE_SIZE + 1;
+  const pageEnd = Math.min((page + 1) * PAGE_SIZE, visibleRows.length);
+
+  useEffect(() => {
+    if (page >= pageCount) setPage(Math.max(0, pageCount - 1));
+  }, [page, pageCount]);
+
+  function resetSelectionAndPaging() {
+    setSelectedId(null);
+    setPage(0);
+    setExportDigest(null);
+  }
+
+  function updateFilter(key: FilterKey, value: string) {
+    setFilters(current => ({ ...current, [key]: value }));
+    resetSelectionAndPaging();
+  }
+
+  function resetFilters() {
+    setFilters({ task: "all", stage: "all", familyId: "all", split: "all" });
+    resetSelectionAndPaging();
+  }
+
+  async function generateProfile() {
+    if (!Number.isSafeInteger(seed) || seed < 0 || seed > 2147483647) return;
+    setBusy(true);
+    setError(null);
+    setProfile(null);
+    resetSelectionAndPaging();
+    try {
+      const nextProfile = await api.profile(domain, seed);
+      setProfile(nextProfile);
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "The semantic profile could not be generated."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function exportText(
+    filename: string,
+    content: string,
+    label: string,
+    type = "application/json"
+  ) {
+    setExporting(label);
+    setError(null);
+    try {
+      const digest = await sha256(content);
+      download(filename, content, type);
+      setExportDigest({ label, digest });
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "The export could not be hashed."
+      );
+    } finally {
+      setExporting(null);
+    }
+  }
+
+  function exportMatchingMetadata() {
+    const content = jsonl(
+      visibleRows.map(row => ({
+        id: row.id,
+        familyId: row.familyId,
+        domain: row.domain,
+        split: row.split,
+        metadata: row.metadata,
+      }))
+    );
+    void exportText(
+      `${domain}-matching-metadata.jsonl`,
+      content,
+      "Matching metadata JSONL",
+      "application/x-ndjson"
+    );
+  }
+
+  function exportSft(split: Split) {
+    if (!profile) return;
+    const content = jsonl(
+      profile.rows
+        .filter(row => row.split === split)
+        .map(row => ({ prompt: row.prompt, completion: row.completion }))
+    );
+    void exportText(
+      `${domain}-${split}-sft.jsonl`,
+      content,
+      `${split} prompt/completion SFT`,
+      "application/x-ndjson"
+    );
+  }
+
+  function exportManifest() {
+    if (!profile) return;
+    void exportText(
+      `${domain}-profile-manifest.json`,
+      `${JSON.stringify(profile.manifest, null, 2)}\n`,
+      "Profile manifest JSON"
+    );
+  }
+
+  function exportWholeProfileMetadata() {
+    if (!profile) return;
+    const metadata = {
+      schema: "retrace.dataset-profile-metadata.v1",
+      manifest: profile.manifest,
+      rows: profile.rows.map(row => ({
+        id: row.id,
+        familyId: row.familyId,
+        domain: row.domain,
+        split: row.split,
+        metadata: row.metadata,
+      })),
+    };
+    void exportText(
+      `${domain}-whole-profile-metadata.json`,
+      `${JSON.stringify(metadata, null, 2)}\n`,
+      "Whole profile metadata JSON"
+    );
+  }
+
+  const totalRows = profile?.manifest.rowCount ?? 0;
+  const manifestCounts = profile?.manifest.counts;
+  const activeDigest = exportDigest ? exportDigest.digest : "";
+
+  return (
+    <div className="dataset-lab">
+      <header className="dataset-lab__hero">
+        <div>
+          <div className="dataset-lab__kicker">
+            <span className="dataset-lab__kicker-mark" />
+            03 / data lab · adaptive intelligence challenge
+          </div>
+          <h1>
+            Generate a semantic profile.
+            <br />
+            <em>Keep the evidence inspectable.</em>
+          </h1>
+          <p>
+            One domain at a time, with reproducible seed control,
+            manifest-backed counts, and a row browser built for review—not a
+            claim that training is complete.
+          </p>
+        </div>
+        <div className="dataset-lab__hero-note">
+          <ShieldCheck size={19} aria-hidden="true" />
+          <span>
+            <b>Approval gate</b>Proposal records only. No actions are executed
+            from this lab.
+          </span>
+        </div>
+      </header>
+
+      <section
+        className="dataset-lab__control-card"
+        aria-labelledby="profile-controls-title"
+      >
+        <div className="dataset-lab__section-heading">
+          <div>
+            <span className="dataset-lab__step">01</span>
+            <div>
+              <FieldLabel>semantic profile</FieldLabel>
+              <h2 id="profile-controls-title">
+                Choose the generation boundary
+              </h2>
+            </div>
+          </div>
+          <span className="dataset-lab__readiness">
+            No automatic paid calls
+          </span>
+        </div>
+        <div className="dataset-lab__controls">
+          <label className="dataset-lab__field">
+            <FieldLabel>Domain</FieldLabel>
+            <select
+              value={domain}
+              onChange={event => setDomain(event.target.value as Domain)}
+              disabled={busy}
+            >
+              <option value="retrace">Retrace · recovery</option>
+              <option value="kavach">Kavach · triage</option>
+            </select>
+            <small>
+              {domain === "retrace"
+                ? "Recovery proposals · 1,600 rows / 400 held out"
+                : "Scam triage proposals · 2,000 rows"}
+            </small>
+          </label>
+          <label className="dataset-lab__field">
+            <FieldLabel>Seed</FieldLabel>
+            <input
+              type="number"
+              min="0"
+              max="2147483647"
+              value={seed}
+              onChange={event => setSeed(Number(event.target.value))}
+              disabled={busy}
+            />
+            <small>
+              Default: {DEFAULT_SEED.toLocaleString("en-US")} · deterministic
+              profile
+            </small>
+          </label>
+          <button
+            className="dataset-lab__primary-button"
+            onClick={() => void generateProfile()}
+            disabled={
+              busy ||
+              !Number.isSafeInteger(seed) ||
+              seed < 0 ||
+              seed > 2147483647
+            }
+          >
+            {busy ? (
+              <RefreshCw
+                size={17}
+                className="dataset-lab__spin"
+                aria-hidden="true"
+              />
+            ) : (
+              <Sparkles size={17} aria-hidden="true" />
+            )}
+            {busy
+              ? "Generating semantic profile…"
+              : "Generate semantic profile"}
+          </button>
+        </div>
+        {busy && (
+          <div className="dataset-lab__loading" role="status">
+            <span className="dataset-lab__loading-dot" />
+            Building typed rows and manifest. This can take a moment.
+          </div>
+        )}
+      </section>
+
+      {error && (
+        <div className="dataset-lab__error" role="alert">
+          <AlertCircle size={18} aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {!profile && !busy && !error && (
+        <section className="dataset-lab__empty" aria-live="polite">
+          <div className="dataset-lab__empty-icon">
+            <ClipboardList size={25} aria-hidden="true" />
+          </div>
+          <FieldLabel>Awaiting profile</FieldLabel>
+          <h2>Start with a domain and a seed.</h2>
+          <p>
+            The API will return real profile rows and a manifest. Until then, no
+            distribution, quality, or readiness metric is inferred.
+          </p>
+        </section>
+      )}
+
+      {profile && (
+        <>
+          <section
+            className="dataset-lab__metric-grid"
+            aria-label="Profile metrics"
+          >
+            <MetricCard
+              label="Profile rows"
+              value={formatNumber(profile.manifest.rowCount)}
+              note={`${domain} · generated count`}
+              accent
+            />
+            <MetricCard
+              label="Families"
+              value={formatNumber(profile.manifest.familyCount)}
+              note="family groups in manifest"
+            />
+            <MetricCard
+              label="Train"
+              value={formatNumber(profile.manifest.counts.train)}
+              note="only split sent to Adaptive Data"
+            />
+            <MetricCard
+              label="Held out"
+              value={formatNumber(
+                profile.manifest.counts.validation +
+                  profile.manifest.counts.evaluation
+              )}
+              note="validation + evaluation · never training"
+            />
+            <MetricCard
+              label="Exact duplicates"
+              value={formatNumber(profile.manifest.exactDuplicatePrompts)}
+              note="prompt screening result"
+            />
+            <MetricCard
+              label="Effective rows"
+              value="Unknown"
+              note="until Adaptive Data processes them"
+            />
+          </section>
+
+          <div className="dataset-lab__two-column">
+            <section
+              className="dataset-lab__card"
+              aria-labelledby="distribution-title"
+            >
+              <div className="dataset-lab__card-head">
+                <div>
+                  <FieldLabel>manifest counts</FieldLabel>
+                  <h2 id="distribution-title">What was actually generated</h2>
+                </div>
+                <span className="dataset-lab__hash-chip">
+                  <Hash size={13} aria-hidden="true" />
+                  {shortHash(profile.manifest.hashes.all)}
+                </span>
+              </div>
+              <div className="dataset-lab__card-body">
+                <div className="dataset-lab__split-list">
+                  {SPLITS.map(split => (
+                    <SplitBar
+                      key={split}
+                      label={split}
+                      count={profile.manifest.counts[split]}
+                      total={totalRows}
+                    />
+                  ))}
+                </div>
+                <div className="dataset-lab__summary-grid">
+                  <div>
+                    <FieldLabel>Tasks</FieldLabel>
+                    <strong>
+                      {Object.keys(profile.manifest.taskCounts).length}
+                    </strong>
+                    <span>
+                      {Object.entries(profile.manifest.taskCounts)
+                        .map(([name, count]) => `${name}: ${count}`)
+                        .join(" · ") || "No task counts returned"}
+                    </span>
+                  </div>
+                  <div>
+                    <FieldLabel>Stages</FieldLabel>
+                    <strong>
+                      {Object.keys(profile.manifest.stageCounts).length}
+                    </strong>
+                    <span>
+                      {Object.entries(profile.manifest.stageCounts)
+                        .map(([name, count]) => `${name}: ${count}`)
+                        .join(" · ") || "No stage counts returned"}
+                    </span>
+                  </div>
+                </div>
+                <div className="dataset-lab__screening">
+                  <Fingerprint size={16} aria-hidden="true" />
+                  <div>
+                    <b>Near-duplicate screening</b>
+                    <span>
+                      {profile.manifest.nearDuplicateScreening.flagged} flagged
+                      · {profile.manifest.nearDuplicateScreening.method}
+                    </span>
+                    <small>
+                      {profile.manifest.nearDuplicateScreening.note}
+                    </small>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section
+              className="dataset-lab__card"
+              aria-labelledby="handoff-title"
+            >
+              <div className="dataset-lab__card-head">
+                <div>
+                  <FieldLabel>handoff boundary</FieldLabel>
+                  <h2 id="handoff-title">Training is not approval</h2>
+                </div>
+                <span className="dataset-lab__status">
+                  <i />
+                  generated-count-only
+                </span>
+              </div>
+              <div className="dataset-lab__card-body dataset-lab__handoff-copy">
+                <p>
+                  Only <b>train</b> is eligible to be sent to Adaptive Data.
+                  Validation and evaluation stay sealed as held-out review
+                  material and are never used for training.
+                </p>
+                <p>
+                  These counts are not effective minimums. Effective rows remain{" "}
+                  <b>unknown until processed</b>; this page does not connect an
+                  account or launch paid processing.
+                </p>
+                <div className="dataset-lab__warning">
+                  <ShieldCheck size={16} aria-hidden="true" />
+                  <span>
+                    Review queue: inspect duplicate flags and labels in the
+                    actual manifest before any handoff.
+                  </span>
+                </div>
+                <div className="dataset-lab__warning dataset-lab__warning--quiet">
+                  <FileCheck2 size={16} aria-hidden="true" />
+                  <span>
+                    Provenance for every row: <b>synthetic</b>.
+                  </span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <section
+            className="dataset-lab__card dataset-lab__exports"
+            aria-labelledby="exports-title"
+          >
+            <div className="dataset-lab__card-head">
+              <div>
+                <FieldLabel>evidence package</FieldLabel>
+                <h2 id="exports-title">
+                  Export exact files, not implied claims
+                </h2>
+              </div>
+              <span className="dataset-lab__manifest-hash">
+                manifest all · <code>{profile.manifest.hashes.all}</code>
+              </span>
+            </div>
+            <div className="dataset-lab__export-grid">
+              <div>
+                <b>Profile package</b>
+                <span>
+                  Manifest and whole-profile metadata preserve the API
+                  response’s provenance and family map.
+                </span>
+                <div className="dataset-lab__button-row">
+                  <button
+                    className="dataset-lab__secondary-button"
+                    onClick={exportManifest}
+                    disabled={Boolean(exporting)}
+                  >
+                    <Download size={15} aria-hidden="true" />
+                    Manifest JSON
+                  </button>
+                  <button
+                    className="dataset-lab__secondary-button"
+                    onClick={exportWholeProfileMetadata}
+                    disabled={Boolean(exporting)}
+                  >
+                    <Download size={15} aria-hidden="true" />
+                    Whole profile metadata
+                  </button>
+                </div>
+              </div>
+              <div>
+                <b>Matching metadata</b>
+                <span>
+                  Exports the current filtered row set without prompt or
+                  completion content.
+                </span>
+                <button
+                  className="dataset-lab__secondary-button"
+                  onClick={exportMatchingMetadata}
+                  disabled={Boolean(exporting) || visibleRows.length === 0}
+                >
+                  <Download size={15} aria-hidden="true" />
+                  Matching metadata JSONL
+                </button>
+              </div>
+              <div>
+                <b>Prompt / completion SFT</b>
+                <span>
+                  One exact split at a time. File digest is computed from the
+                  downloaded bytes with SHA-256.
+                </span>
+                <div className="dataset-lab__button-row">
+                  {SPLITS.map(split => (
+                    <button
+                      className="dataset-lab__text-button"
+                      key={split}
+                      onClick={() => exportSft(split)}
+                      disabled={Boolean(exporting)}
+                    >
+                      {split}.jsonl{" "}
+                      <ArrowDownToLine size={13} aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            {exporting && (
+              <div className="dataset-lab__exporting" role="status">
+                <RefreshCw
+                  size={14}
+                  className="dataset-lab__spin"
+                  aria-hidden="true"
+                />{" "}
+                Hashing {exporting}…
+              </div>
+            )}
+            {exportDigest && !exporting && (
+              <div className="dataset-lab__digest" role="status">
+                <Hash size={14} aria-hidden="true" />
+                <span>{exportDigest.label} file SHA-256</span>
+                <code>{activeDigest}</code>
+              </div>
+            )}
+          </section>
+
+          <section
+            className="dataset-lab__card dataset-lab__manifest-card"
+            aria-labelledby="manifest-title"
+          >
+            <div className="dataset-lab__card-head">
+              <div>
+                <FieldLabel>manifest inspection</FieldLabel>
+                <h2 id="manifest-title">Family / split map and hashes</h2>
+              </div>
+              <span className="dataset-lab__status">
+                <i />
+                actual manifest
+              </span>
+            </div>
+            <div className="dataset-lab__manifest-grid">
+              <div>
+                <FieldLabel>Family split map</FieldLabel>
+                <pre>
+                  {JSON.stringify(profile.manifest.familySplitMap, null, 2)}
+                </pre>
+              </div>
+              <div>
+                <FieldLabel>Split hashes</FieldLabel>
+                <dl>
+                  {SPLITS.map(split => (
+                    <div key={split}>
+                      <dt>{split}</dt>
+                      <dd>{profile.manifest.hashes[split]}</dd>
+                    </div>
+                  ))}
+                  <div>
+                    <dt>all</dt>
+                    <dd>{profile.manifest.hashes.all}</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+            {profile.manifest.warnings.length > 0 && (
+              <div className="dataset-lab__manifest-warnings">
+                <FieldLabel>Manifest warnings</FieldLabel>
+                {profile.manifest.warnings.map(warning => (
+                  <p key={warning}>
+                    <AlertCircle size={14} aria-hidden="true" />
+                    {warning}
+                  </p>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section
+            className="dataset-lab__browser"
+            aria-labelledby="browser-title"
+          >
+            <div className="dataset-lab__browser-head">
+              <div>
+                <FieldLabel>row browser · 100 row window</FieldLabel>
+                <h2 id="browser-title">Inspect prompts and raw gold</h2>
+              </div>
+              <div className="dataset-lab__browser-actions">
+                <span>{formatNumber(visibleRows.length)} matching rows</span>
+                <button
+                  className="dataset-lab__quiet-button"
+                  onClick={resetFilters}
+                  disabled={
+                    filters.task === "all" &&
+                    filters.stage === "all" &&
+                    filters.familyId === "all" &&
+                    filters.split === "all"
+                  }
+                >
+                  Reset filters
+                </button>
+              </div>
+            </div>
+            <div className="dataset-lab__filters">
+              <label>
+                <FieldLabel>Task</FieldLabel>
+                <select
+                  value={filters.task}
+                  onChange={event => updateFilter("task", event.target.value)}
+                >
+                  <option value="all">All tasks</option>
+                  {options.task.map(value => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <FieldLabel>Stage</FieldLabel>
+                <select
+                  value={filters.stage}
+                  onChange={event => updateFilter("stage", event.target.value)}
+                >
+                  <option value="all">All stages</option>
+                  {options.stage.map(value => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <FieldLabel>Family</FieldLabel>
+                <select
+                  value={filters.familyId}
+                  onChange={event =>
+                    updateFilter("familyId", event.target.value)
+                  }
+                >
+                  <option value="all">All families</option>
+                  {options.familyId.map(value => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <FieldLabel>Split</FieldLabel>
+                <select
+                  value={filters.split}
+                  onChange={event => updateFilter("split", event.target.value)}
+                >
+                  <option value="all">All splits</option>
+                  {SPLITS.map(value => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="dataset-lab__browser-grid">
+              <div className="dataset-lab__row-list" aria-label="Dataset rows">
+                {pageRows.length === 0 ? (
+                  <div className="dataset-lab__browser-empty">
+                    <ClipboardList size={20} aria-hidden="true" />
+                    <p>No rows match these filters.</p>
+                    <button
+                      className="dataset-lab__text-button"
+                      onClick={resetFilters}
+                    >
+                      Reset filters
+                    </button>
+                  </div>
+                ) : (
+                  pageRows.map(row => (
+                    <button
+                      className={`dataset-lab__row ${selectedId === row.id ? "is-selected" : ""}`}
+                      key={row.id}
+                      onClick={() => setSelectedId(row.id)}
+                      aria-pressed={selectedId === row.id}
+                    >
+                      <span className="dataset-lab__row-main">
+                        <b>{row.id}</b>
+                        <small>
+                          {row.metadata.task} · {row.metadata.stage}
+                        </small>
+                      </span>
+                      <span className="dataset-lab__row-family">
+                        {row.familyId}
+                      </span>
+                      <span className="dataset-lab__row-split">
+                        {row.split}
+                      </span>
+                    </button>
+                  ))
+                )}
+                <div className="dataset-lab__pagination">
+                  <span>
+                    {pageStart}–{pageEnd} of {formatNumber(visibleRows.length)}
+                  </span>
+                  <div>
+                    <button
+                      className="dataset-lab__icon-button"
+                      onClick={() =>
+                        setPage(current => Math.max(0, current - 1))
+                      }
+                      disabled={page === 0}
+                      aria-label="Previous row window"
+                    >
+                      <ChevronLeft size={17} aria-hidden="true" />
+                    </button>
+                    <span className="dataset-lab__page-number">
+                      {page + 1} / {pageCount}
+                    </span>
+                    <button
+                      className="dataset-lab__icon-button"
+                      onClick={() =>
+                        setPage(current => Math.min(pageCount - 1, current + 1))
+                      }
+                      disabled={page >= pageCount - 1}
+                      aria-label="Next row window"
+                    >
+                      <ChevronRight size={17} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <aside className="dataset-lab__inspector" aria-live="polite">
+                {selected ? (
+                  <RowInspector row={selected} />
+                ) : (
+                  <div className="dataset-lab__inspector-empty">
+                    <ClipboardList size={22} aria-hidden="true" />
+                    <div>
+                      <b>Select a row</b>
+                      <span>
+                        Prompt, raw gold JSON, and provenance will appear here.
+                        Selecting a filter clears this inspector to prevent
+                        stale review.
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </aside>
+            </div>
+          </section>
+
+          <p className="dataset-lab__footer-note">
+            <Sparkles size={15} aria-hidden="true" />
+            <span>
+              Adaptive Data process pending. Use the actual manifest and review
+              queue for quality decisions; do not infer diversity or
+              effective-row readiness from generated counts alone.
+            </span>
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
+function RowInspector({ row }: { row: DatasetProfileRow }) {
+  const { metadata } = row;
+  return (
+    <div className="dataset-lab__inspector-content">
+      <div className="dataset-lab__inspector-top">
+        <div>
+          <FieldLabel>selected row</FieldLabel>
+          <h3>{row.id}</h3>
+        </div>
+        <span className="dataset-lab__status">
+          <i />
+          {metadata.provenance}
+        </span>
+      </div>
+      <dl className="dataset-lab__row-meta">
+        <div>
+          <dt>split</dt>
+          <dd>{row.split}</dd>
+        </div>
+        <div>
+          <dt>family</dt>
+          <dd>{row.familyId}</dd>
+        </div>
+        <div>
+          <dt>task</dt>
+          <dd>{metadata.task}</dd>
+        </div>
+        <div>
+          <dt>stage</dt>
+          <dd>{metadata.stage}</dd>
+        </div>
+        <div>
+          <dt>contract</dt>
+          <dd>{metadata.contractId}</dd>
+        </div>
+        <div>
+          <dt>gate</dt>
+          <dd>
+            {metadata.gate === "approval_required"
+              ? "approval required"
+              : "none"}{" "}
+            · proposal only
+          </dd>
+        </div>
+        {metadata.pairId && (
+          <div>
+            <dt>pairId</dt>
+            <dd>{metadata.pairId}</dd>
+          </div>
+        )}
+      </dl>
+      <div className="dataset-lab__hash-list">
+        <span>
+          <Hash size={13} aria-hidden="true" />
+          promptSha <code>{metadata.promptSha256}</code>
+        </span>
+        {metadata.publicStateSha256 && (
+          <span>
+            <Hash size={13} aria-hidden="true" />
+            publicStateSha <code>{metadata.publicStateSha256}</code>
+          </span>
+        )}
+      </div>
+      <div className="dataset-lab__payload">
+        <FieldLabel>Public prompt</FieldLabel>
+        <pre>{row.prompt}</pre>
+      </div>
+      <div className="dataset-lab__payload">
+        <FieldLabel>Raw gold JSON</FieldLabel>
+        <pre>{row.completion}</pre>
+      </div>
+      <p className="dataset-lab__inspector-note">
+        Synthetic provenance. This is a proposed completion for review; it is
+        not a dispatched action and does not bypass the approval gate.
+      </p>
+    </div>
+  );
 }

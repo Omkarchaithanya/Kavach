@@ -146,7 +146,7 @@ describe("RETRACE recovery runtime", () => {
     expect(amendment.operation).toBe("COMPENSATE");
     expect(executeRecovery(session, amendment).accepted).toBe(false);
     expect(publicState(session).status).toBe("human_review");
-    approveRecovery(session);
+    approveRecovery(session, session.version);
     expect(publicState(session).status).toBe("active");
     expect(executeRecovery(session, deterministicProposal(session)).accepted).toBe(true);
 

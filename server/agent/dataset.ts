@@ -10,7 +10,6 @@ import type {
   TriageResult,
 } from "../../shared/workbench";
 import {
-  approveRecovery,
   createRecovery,
   deterministicProposal,
   executeRecovery,
@@ -20,7 +19,7 @@ import {
   reviseRecovery,
   type RecoverySession,
 } from "./recovery";
-import { redactComplaint, triage, policyRecords } from "./triage";
+import { applicablePolicies, missingEvidenceFor, redactComplaint, triage, policyRecords } from "./triage";
 import { recoveryPrompt, recoveryProposalSchema } from "../../prompts/recovery";
 import { triageModelSchema, triagePrompt } from "../../prompts/kavach";
 
@@ -128,18 +127,8 @@ const triageFamilies: TriageFamily[] = [
   },
 ];
 
-const applicablePolicies = (input: Omit<TriageInput, "engine">): typeof policyRecords => policyRecords.filter(record => input.entity === record.entity && input.transactionDate >= record.effectiveFrom && (!record.effectiveTo || input.transactionDate <= record.effectiveTo));
-
 export const triageMissingEvidence = (input: Omit<TriageInput, "engine">, scamType: TriageResult["scamType"]): string[] => {
-  const missing: string[] = [];
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.transactionDate)) missing.push("transaction_date");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.bankCommunicationDate)) missing.push("bank_communication_timestamp");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.notificationDate)) missing.push("customer_notification_timestamp");
-  if (input.entity !== "commercial_bank") missing.push("applicable_commercial_bank_entity_scope");
-  if (applicablePolicies(input).length === 0) missing.push("applicable_policy_version");
-  if (scamType === "UNKNOWN") missing.push("scam_pattern_evidence");
-  if (input.authorised === "unknown") missing.push("customer_authorisation_status");
-  return [...new Set(missing)];
+  return missingEvidenceFor(input, applicablePolicies(input), scamType);
 };
 
 /** Serialize the exact public projection used by the recovery worker. */
@@ -246,8 +235,6 @@ const evaluationConfigs: RecoveryModuleConfig[] = [
 
 export const triageFixtures = triageFamilies.map(family => ({ input: family.input, expectedScamType: family.scamType, expectedRecommendation: family.recommendation }));
 
-const proposalNeedsApproval = (operation: string): boolean => operation === "COMPENSATE" || operation === "CONTINUE";
-
 const runRecoveryEpisode = async (fixture: RecoveryModuleConfig, index: number, engine: Engine): Promise<{ session: RecoverySession; result: ReturnType<typeof executeRecovery>; rawProposals: number; initialEligible: number }> => {
   const session = createRecovery(fixture.config, `smoke-recovery-${index + 1}`);
   if (fixture.revisedDesks !== null) reviseRecovery(session, fixture.revisedDesks);
@@ -256,13 +243,9 @@ const runRecoveryEpisode = async (fixture: RecoveryModuleConfig, index: number, 
   for (let step = 0; step < 4; step += 1) {
     let result: ReturnType<typeof executeRecovery>;
     if (engine === "deterministic") {
-      let proposal = recoveryProposalSchema.parse(deterministicProposal(session));
+      const proposal = recoveryProposalSchema.parse(deterministicProposal(session));
       rawProposals += 1;
-      if (proposalNeedsApproval(proposal.operation) && session.approvalRequired && !session.approvalGranted) {
-        approveRecovery(session);
-        proposal = recoveryProposalSchema.parse(deterministicProposal(session));
-        rawProposals += 1;
-      }
+      // Evaluation never supplies human approval, including to the rules control.
       result = executeRecovery(session, proposal, engine, json(proposal), null, 0);
     } else {
       rawProposals += 1;
@@ -334,7 +317,7 @@ export async function evaluate(engine: Engine): Promise<EvaluationSummary> {
     latencyMs,
     model,
     rows,
-    note: `Finite smoke fixture only; not a sealed independent benchmark and contains no trained-model claim. Triage taxonomy correctness is ${triageCorrect}/${TRIAGE_CASES}; raw proposed-recommendation agreement is ${triageRecommendationMatches}/${TRIAGE_CASES}.`,
+    note: `Finite smoke fixture only; no engine is auto-approved. Not a sealed independent benchmark and contains no trained-model claim. Triage taxonomy correctness is ${triageCorrect}/${TRIAGE_CASES}; raw proposed-recommendation agreement is ${triageRecommendationMatches}/${TRIAGE_CASES}.`,
   };
 }
 

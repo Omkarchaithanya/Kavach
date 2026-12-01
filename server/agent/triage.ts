@@ -67,7 +67,9 @@ export function redactComplaint(complaint: string): { redacted: string; redactio
   };
 }
 
-const dateOnly = (value: string): boolean => {
+export type TriageInputWithoutEngine = Omit<TriageInput, "engine">;
+
+export const dateOnly = (value: string): boolean => {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return false;
   const year = Number(match[1]);
@@ -78,7 +80,7 @@ const dateOnly = (value: string): boolean => {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 };
 
-const applicablePolicies = (input: TriageInput): PolicyRecord[] => {
+export const applicablePolicies = (input: TriageInput | TriageInputWithoutEngine): PolicyRecord[] => {
   if (input.entity !== "commercial_bank" || !dateOnly(input.transactionDate)) return [];
   if (input.authorised === "yes" && /coerc|threat|digital\s*arrest|impersonat|scam|fraud/i.test(input.complaint)) return [];
   return policyRecords.filter(record => input.transactionDate >= record.effectiveFrom && (!record.effectiveTo || input.transactionDate <= record.effectiveTo));
@@ -100,7 +102,11 @@ const recommendationFor = (scamType: ScamType, input: TriageInput): Recommendati
   return "ESCALATE_HUMAN";
 };
 
-const missingEvidenceFor = (input: TriageInput, policies: PolicyRecord[], scamType: ScamType): string[] => {
+export const missingEvidenceFor = (
+  input: TriageInput | TriageInputWithoutEngine,
+  policies: PolicyRecord[] = applicablePolicies(input),
+  scamType: ScamType = scamFromText(redactComplaint(input.complaint).redacted),
+): string[] => {
   const missing: string[] = [];
   if (!dateOnly(input.transactionDate)) missing.push("transaction_date");
   if (!dateOnly(input.bankCommunicationDate)) missing.push("bank_communication_timestamp");

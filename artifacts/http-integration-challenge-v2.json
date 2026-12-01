@@ -1,0 +1,98 @@
+{
+  "schema": "retrace.challenge-http.v1",
+  "liveHostedCallsRequested": 2,
+  "adaptionPaidOperations": 0,
+  "checks": [
+    {
+      "name": "official_theme_and_incomplete_submission",
+      "passed": true
+    },
+    {
+      "name": "five_criteria_and_dual_hosts_pending",
+      "passed": true
+    },
+    {
+      "name": "download_hash_matches_exact_bytes",
+      "passed": true
+    },
+    {
+      "name": "unknown_artifact_not_arbitrary_file_read",
+      "passed": true
+    },
+    {
+      "name": "retrace_real_family_split_counts",
+      "passed": true
+    },
+    {
+      "name": "retrace_effective_count_not_fabricated",
+      "passed": true
+    },
+    {
+      "name": "retrace_reproducible_rows_and_hashes",
+      "passed": true
+    },
+    {
+      "name": "kavach_real_family_split_counts",
+      "passed": true
+    },
+    {
+      "name": "kavach_effective_count_not_fabricated",
+      "passed": true
+    },
+    {
+      "name": "kavach_reproducible_rows_and_hashes",
+      "passed": true
+    },
+    {
+      "name": "compiler_requires_token",
+      "passed": true
+    },
+    {
+      "name": "typed_draft_preserves_obligations_without_action",
+      "passed": true
+    },
+    {
+      "name": "compile_does_not_advance_session",
+      "passed": true
+    },
+    {
+      "name": "manual_confirm_advances_only_intent",
+      "passed": true
+    },
+    {
+      "name": "stale_compilation_and_confirmation_rejected",
+      "passed": true
+    },
+    {
+      "name": "twin_identical_actual_inputs_and_same_proposal",
+      "passed": true
+    },
+    {
+      "name": "twin_divergence_only_after_public_observation",
+      "passed": true
+    },
+    {
+      "name": "twin_preserves_effects_and_certifies_real_outcomes",
+      "passed": true
+    },
+    {
+      "name": "twin_no_private_oracle_fields",
+      "passed": true
+    },
+    {
+      "name": "separate_extraction_control_measured",
+      "passed": true
+    },
+    {
+      "name": "hosted_compiler_actual_model_and_no_action",
+      "passed": true
+    },
+    {
+      "name": "hosted_twin_one_model_proposal_same_actual_inputs",
+      "passed": true
+    }
+  ],
+  "passed": 22,
+  "total": 22,
+  "note": "Harness checks only. No compact-base benchmark, trained weights, Adaption processing or release is claimed."
+}

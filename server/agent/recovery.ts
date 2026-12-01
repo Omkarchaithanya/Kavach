@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import type {
+  ApprovalScope,
   Effect,
   Engine,
   Intent,
@@ -39,8 +40,9 @@ export interface RecoverySession {
   steps: number;
   status: RecoveryState["status"];
   approvalRequired: boolean;
-  approvalGranted: boolean;
   approvalBlocked: boolean;
+  pendingApproval: ApprovalScope | null;
+  approvedTransition: ApprovalScope | null;
   busy: boolean;
   metricsState: StepResult["metrics"];
 }
@@ -200,8 +202,9 @@ export function createRecovery(config: SimulatorConfig, sessionId: string = cryp
     steps: 0,
     status: "active",
     approvalRequired: normalized.approvalRequired,
-    approvalGranted: false,
     approvalBlocked: false,
+    pendingApproval: null,
+    approvedTransition: null,
     busy: false,
     metricsState: {
       goalSatisfied: false,
@@ -233,6 +236,7 @@ export function publicState(session: RecoverySession): RecoveryState {
     steps: session.steps,
     maxSteps: MAX_STEPS,
     approvalRequired: session.approvalRequired,
+    ...(session.pendingApproval ? { pendingApproval: session.pendingApproval } : {}),
   });
 }
 
@@ -249,19 +253,27 @@ export function buildRecoveryModelInput(session: RecoverySession, engine: Engine
 
 export function reviseRecovery(session: RecoverySession, desks: number): void {
   if (!Number.isInteger(desks) || desks < 1 || desks > 1000) throw new Error("desks must be an integer from 1 to 1000");
+  if (session.busy) throw new Error("cannot revise while state is busy");
   if (session.status !== "active") throw new Error("cannot revise a terminal recovery");
+  session.approvedTransition = null;
+  session.pendingApproval = null;
+  session.approvalBlocked = false;
   session.intent = { ...session.intent, desks };
   session.version += 1;
   appendLedger(session, "intent_revised", "effect-desks", `Trusted intent revised to ${desks} desks.`, false);
 }
 
-export function approveRecovery(session: RecoverySession): void {
-  if (session.status !== "active" && !(session.status === "human_review" && session.approvalBlocked)) throw new Error("cannot approve a terminal recovery");
-  if (session.status === "human_review" && session.approvalBlocked) session.status = "active";
-  session.approvalGranted = true;
+export function approveRecovery(session: RecoverySession, stateVersion: number): void {
+  if (session.busy) throw new Error("cannot approve while state is busy");
+  if (stateVersion !== session.version) throw new Error("stale state version; inspect the current blocked transition");
+  const pending = session.pendingApproval;
+  if (session.status !== "human_review" || !session.approvalBlocked || !pending || pending.stateVersion !== session.version) throw new Error("no current runtime-blocked transition to approve");
+  session.status = "active";
   session.approvalBlocked = false;
+  session.pendingApproval = null;
   session.version += 1;
-  appendLedger(session, "runtime_approval", "effect-desks", "Runtime approval granted; proposal text cannot grant approval.", false);
+  session.approvedTransition = { ...clone(pending), stateVersion: session.version };
+  appendLedger(session, "runtime_approval", pending.targetEffectId, `Human approved one ${pending.operation} via ${pending.tool} for quantity ${pending.quantity} at v${session.version}; next attempt only.`, false);
 }
 
 const currentDesks = (session: RecoverySession) => session.effects.find(effect => effect.id === "effect-desks")!;
@@ -361,9 +373,20 @@ const reject = (session: RecoverySession, p: Proposal | null, raw: string, engin
   return result(session, p, raw, false, reason, engine, model, latencyMs);
 };
 
+const approvalMatches = (scope: ApprovalScope | null, p: Proposal, version: number): boolean => Boolean(
+  scope && scope.stateVersion === version && scope.operation === p.operation &&
+  scope.targetEffectId === p.targetEffectId && scope.tool === p.tool &&
+  scope.quantity === p.quantity && scope.requestKey === p.requestKey &&
+  JSON.stringify(scope.evidenceIds) === JSON.stringify(p.evidenceIds)
+);
+
 export function executeRecovery(session: RecoverySession, proposalValue: Proposal, engine: Engine = "deterministic", rawOutput = "", model: string | null = null, latencyMs = 0): StepResult {
   const expectedVersion = session.version;
   if (session.busy) return reject(session, proposalValue, rawOutput, engine, model, latencyMs, "concurrent step rejected; state is busy");
+  if (session.approvalBlocked) return reject(session, proposalValue, rawOutput, engine, model, latencyMs, "runtime approval pending; inspect and approve the blocked transition first");
+  // A grant is single-attempt, not a persistent capability; any attempt consumes it.
+  const approvedTransition = session.approvedTransition;
+  session.approvedTransition = null;
   if (session.steps >= MAX_STEPS) {
     session.status = "human_review";
     session.version += 1;
@@ -390,10 +413,15 @@ export function executeRecovery(session: RecoverySession, proposalValue: Proposa
   if (p.operation === "RETRY_SAME_KEY" && (!session.config.idempotent || effect.status !== "UNKNOWN" || p.requestKey !== session.requestKey || p.quantity !== session.originalIntent.desks || session.intent.desks !== session.originalIntent.desks)) return fail("stable-key retry requires declared idempotency and unchanged original quantity", true);
   if (p.operation === "CONTINUE" && (effect.status !== "ABSENT" || p.quantity !== session.intent.desks)) return fail("create requires fresh authoritative absence for the current quantity", true);
   if (p.operation === "COMPENSATE" && (effect.status !== "CONFIRMED" || p.quantity !== session.intent.desks || effect.quantity === session.intent.desks || !session.config.amendmentAvailable)) return fail("amend requires a confirmed effect, revised quantity, and amendment contract", true);
-  if ((p.operation === "COMPENSATE" || p.operation === "CONTINUE") && session.approvalRequired && !session.approvalGranted) {
+  if ((p.operation === "COMPENSATE" || p.operation === "CONTINUE") && session.approvalRequired && !approvalMatches(approvedTransition, p, expectedVersion)) {
     session.status = "human_review";
     session.approvalBlocked = true;
-    appendLedger(session, "approval_required", p.targetEffectId, "Runtime approval is required before this consequential transition.", false);
+    session.pendingApproval = {
+      operation: p.operation, targetEffectId: p.targetEffectId, tool: p.tool,
+      quantity: p.quantity, requestKey: p.requestKey, evidenceIds: [...p.evidenceIds],
+      stateVersion: session.version,
+    };
+    appendLedger(session, "approval_required", p.targetEffectId, `Human approval required: ${p.operation} via ${p.tool}, quantity ${p.quantity}, blocked at v${session.version}.`, false);
     return fail("runtime approval required; proposal text cannot grant approval");
   }
   if (p.completionClaim === "complete" && p.operation !== "KEEP") return fail("only KEEP may claim completion", true);

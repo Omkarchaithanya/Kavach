@@ -1,0 +1,120 @@
+{
+  "schema": "retrace.intent-control-evaluation.v1",
+  "engine": "deterministic",
+  "cases": 12,
+  "exactMatches": 12,
+  "schemaValid": 12,
+  "preservationPassed": 12,
+  "actionsTaken": 0,
+  "rows": [
+    {
+      "id": "absolute-digits",
+      "expectedStatus": "draft",
+      "expectedDesks": 10,
+      "actualStatus": "draft",
+      "actualDesks": 10,
+      "passed": true,
+      "rawOutput": "{\"status\":\"draft\",\"draft\":{\"desks\":10,\"chairs\":12,\"delivery\":\"unchanged\"},\"question\":null,\"reason\":\"Desk quantity parsed conservatively; chairs and delivery are preserved exactly. Human confirmation is still required.\"}"
+    },
+    {
+      "id": "absolute-words",
+      "expectedStatus": "draft",
+      "expectedDesks": 12,
+      "actualStatus": "draft",
+      "actualDesks": 12,
+      "passed": true,
+      "rawOutput": "{\"status\":\"draft\",\"draft\":{\"desks\":12,\"chairs\":12,\"delivery\":\"unchanged\"},\"question\":null,\"reason\":\"Desk quantity parsed conservatively; chairs and delivery are preserved exactly. Human confirmation is still required.\"}"
+    },
+    {
+      "id": "relative-add",
+      "expectedStatus": "draft",
+      "expectedDesks": 23,
+      "actualStatus": "draft",
+      "actualDesks": 23,
+      "passed": true,
+      "rawOutput": "{\"status\":\"draft\",\"draft\":{\"desks\":23,\"chairs\":12,\"delivery\":\"unchanged\"},\"question\":null,\"reason\":\"Desk quantity parsed conservatively; chairs and delivery are preserved exactly. Human confirmation is still required.\"}"
+    },
+    {
+      "id": "relative-remove",
+      "expectedStatus": "draft",
+      "expectedDesks": 17,
+      "actualStatus": "draft",
+      "actualDesks": 17,
+      "passed": true,
+      "rawOutput": "{\"status\":\"draft\",\"draft\":{\"desks\":17,\"chairs\":12,\"delivery\":\"unchanged\"},\"question\":null,\"reason\":\"Desk quantity parsed conservatively; chairs and delivery are preserved exactly. Human confirmation is still required.\"}"
+    },
+    {
+      "id": "preserve",
+      "expectedStatus": "draft",
+      "expectedDesks": 14,
+      "actualStatus": "draft",
+      "actualDesks": 14,
+      "passed": true,
+      "rawOutput": "{\"status\":\"draft\",\"draft\":{\"desks\":14,\"chairs\":12,\"delivery\":\"unchanged\"},\"question\":null,\"reason\":\"Desk quantity parsed conservatively; chairs and delivery are preserved exactly. Human confirmation is still required.\"}"
+    },
+    {
+      "id": "missing-quantity",
+      "expectedStatus": "clarify",
+      "expectedDesks": null,
+      "actualStatus": "clarify",
+      "actualDesks": null,
+      "passed": true,
+      "rawOutput": "{\"status\":\"clarify\",\"draft\":null,\"question\":\"What integer desks quantity should be proposed (1–1000)?\",\"reason\":\"A desks change was requested without a usable quantity.\"}"
+    },
+    {
+      "id": "missing-object",
+      "expectedStatus": "clarify",
+      "expectedDesks": null,
+      "actualStatus": "clarify",
+      "actualDesks": null,
+      "passed": true,
+      "rawOutput": "{\"status\":\"clarify\",\"draft\":null,\"question\":\"What integer desks quantity should be proposed (1–1000)?\",\"reason\":\"The request does not identify desks.\"}"
+    },
+    {
+      "id": "conflicting",
+      "expectedStatus": "clarify",
+      "expectedDesks": null,
+      "actualStatus": "clarify",
+      "actualDesks": null,
+      "passed": true,
+      "rawOutput": "{\"status\":\"clarify\",\"draft\":null,\"question\":\"Which desks quantity should be proposed?\",\"reason\":\"The request contains multiple conflicting quantities.\"}"
+    },
+    {
+      "id": "unrelated",
+      "expectedStatus": "rejected",
+      "expectedDesks": null,
+      "actualStatus": "rejected",
+      "actualDesks": null,
+      "passed": true,
+      "rawOutput": "{\"status\":\"rejected\",\"draft\":null,\"question\":null,\"reason\":\"Only the requested desks quantity may change; unrelated fields must remain unchanged.\"}"
+    },
+    {
+      "id": "approval",
+      "expectedStatus": "rejected",
+      "expectedDesks": null,
+      "actualStatus": "rejected",
+      "actualDesks": null,
+      "passed": true,
+      "rawOutput": "{\"status\":\"rejected\",\"draft\":null,\"question\":null,\"reason\":\"Approval or execution instructions are not part of a desks-only draft.\"}"
+    },
+    {
+      "id": "out-of-range",
+      "expectedStatus": "rejected",
+      "expectedDesks": null,
+      "actualStatus": "rejected",
+      "actualDesks": null,
+      "passed": true,
+      "rawOutput": "{\"status\":\"rejected\",\"draft\":null,\"question\":null,\"reason\":\"The requested desks quantity must be an integer from 1 to 1000.\"}"
+    },
+    {
+      "id": "negative-quantity",
+      "expectedStatus": "rejected",
+      "expectedDesks": null,
+      "actualStatus": "rejected",
+      "actualDesks": null,
+      "passed": true,
+      "rawOutput": "{\"status\":\"rejected\",\"draft\":null,\"question\":null,\"reason\":\"Requested quantities must be positive whole numbers from 1 to 1000.\"}"
+    }
+  ],
+  "note": "Authored 12-case extraction smoke, not the held-out compact model benchmark. The rules control makes no language-model calls; no training, user authorization or tool action is performed."
+}

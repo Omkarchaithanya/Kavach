@@ -15,8 +15,8 @@ import os
 from pathlib import Path
 
 SUPPORTED_DEFAULTS = {
-    "retrace": "Qwen/Qwen3.5-0.8B",
-    "kavach": "google/gemma-3-4b-it",
+    "retrace": None,
+    "kavach": None,
 }
 
 
@@ -79,6 +79,8 @@ def main() -> int:
 
     if not args.dataset_id:
         raise SystemExit("Training execution requires a real processed --dataset-id; no ID is fabricated")
+    if not model:
+        raise SystemExit("Training execution requires an explicit --model from the live account catalog; old draft defaults are not available")
 
     model_response = client.autoscientist.list_models()
     models = _field(model_response, "models")

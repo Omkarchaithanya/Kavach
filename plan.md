@@ -1,6 +1,6 @@
 # RETRACE × KAVACH v2 — proposed competition upgrade
 
-**Status: Causal Control Room approved; early shell and Recovery canvas implemented for Preview feedback.** The current working application remains intact. This plan replaces the previous Telex aesthetic, not the validated safety contracts. Full v2 features and model training are not yet claimed.
+**Status: full challenge-specific implementation authorized on 1 December 2026 after the user asked why the app did not visibly relate to this hackathon.** The early Control Room shell is delivered; now prioritize the learned intent task, paired-world evidence, semantic data and explicit challenge-to-artifact board rather than another visual-only increment. Preserve the validated runtime contracts. Actual model training and release remain account-dependent.
 
 ## Competition thesis
 

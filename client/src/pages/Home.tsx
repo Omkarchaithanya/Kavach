@@ -21,6 +21,7 @@ import Release from "./Release";
 import { useTheme } from "@/contexts/ThemeContext";
 import { api } from "@/lib/workbench";
 import { Label } from "@/components/WorkbenchUI";
+import { ChallengeOverview } from "@/components/ChallengeOverview";
 
 const navigation = [
   { path: "/", label: "Recovery", sub: "RETRACE", icon: Workflow },
@@ -188,6 +189,7 @@ export default function Home() {
           </div>
         </header>
         <main id="workspace-main" className="main-content" tabIndex={-1}>
+          {location === "/" && <ChallengeOverview />}
           {location === "/triage" ? (
             <Triage />
           ) : location === "/dataset" ? (

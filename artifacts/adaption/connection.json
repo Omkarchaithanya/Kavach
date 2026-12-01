@@ -1,0 +1,16 @@
+{
+  "schema": "retrace.adaption-connection.v1",
+  "verifiedAt": "2026-12-01T19:09:40+05:30",
+  "connectionStatus": "verified_read_only",
+  "authentication": "Adaption organization authorization via official MCP",
+  "datasetCount": 0,
+  "autoscientistRunCount": 0,
+  "operations": ["list_datasets", "list_training_models", "list_autoscientist_runs"],
+  "creditsConsumedByTheseOperations": false,
+  "trainingStarted": false,
+  "registrationStatus": "participant_reported",
+  "earlierDraftModelsNotInLiveCatalog": ["Qwen/Qwen3.5-0.8B", "google/gemma-3-4b-it"],
+  "compactTrainingCandidatesListed": ["Qwen/Qwen3.5-2B", "Qwen/Qwen3.5-4B", "Qwen/Qwen3-4B-Base", "google/gemma-3-4b-pt"],
+  "selectedTrainingModel": null,
+  "note": "Connection alone does not constitute Adaptive Data processing, Visualize usage, base benchmarking, AutoScientist training or weight release. No account secret or organization identifier is included."
+}

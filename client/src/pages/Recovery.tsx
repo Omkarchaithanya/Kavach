@@ -31,6 +31,9 @@ import {
 } from "@/components/WorkbenchUI";
 import { RecoveryCanvas } from "@/components/RecoveryCanvas";
 import { isApprovalBlocked } from "@/lib/recoveryPresentation";
+import { IntentCompiler } from "@/components/IntentCompiler";
+import { TwinWorld } from "@/components/TwinWorld";
+import { recoveryEvidencePacket } from "@shared/evidence";
 
 const initialConfig: SimulatorConfig = {
   committed: true,
@@ -131,7 +134,7 @@ export default function Recovery() {
   function approve() {
     if (!state) return;
     void perform("approve", async () => {
-      setState(await api.approve(state.sessionId, token));
+      setState(await api.approve(state.sessionId, token, state.version));
     });
   }
 
@@ -302,6 +305,26 @@ export default function Recovery() {
         )}
       </section>
 
+      <IntentCompiler
+        state={state}
+        token={token}
+        engine={engine}
+        disabled={!!busy}
+        onApply={async (quantity, stateVersion) => {
+          if (!state || busy)
+            throw new Error("Session is unavailable or busy.");
+          setBusy("confirm-intent");
+          try {
+            setState(
+              await api.revise(state.sessionId, quantity, token, stateVersion)
+            );
+            setDesks(quantity);
+          } finally {
+            setBusy(null);
+          }
+        }}
+      />
+
       <div className="recovery-workspace">
         <section
           className="evidence-stage"
@@ -373,8 +396,10 @@ export default function Recovery() {
               <div>
                 <strong>Human approval required</strong>
                 <p>
-                  Approve the consequential simulated transition. The model
-                  cannot approve itself.
+                  {state?.pendingApproval?.operation} · {state?.pendingApproval?.targetEffectId}
+                  {" · quantity "}{state?.pendingApproval?.quantity}{" · blocked v"}{state?.version}.
+                  {" "}Approval covers this simulated transition for the next attempt only.
+                  The model cannot approve itself; revisions invalidate approval.
                 </p>
               </div>
               <Action
@@ -515,6 +540,18 @@ export default function Recovery() {
       >
         {state ? (
           <>
+            <button
+              className="text-button"
+              onClick={() =>
+                download(
+                  "retrace-public-evidence.json",
+                  pretty(recoveryEvidencePacket(state, last))
+                )
+              }
+            >
+              <Download size={14} />
+              Shared evidence packet
+            </button>
             <div className="ledger-overview">
               <span>{state.ledger.length} recorded events</span>
               <span>
@@ -568,6 +605,7 @@ export default function Recovery() {
         leaving; the prototype does not provide production-grade durable
         storage.
       </p>
+      <TwinWorld />
     </>
   );
 }

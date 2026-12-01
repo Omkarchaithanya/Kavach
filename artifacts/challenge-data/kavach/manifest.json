@@ -1,0 +1,92 @@
+{
+  "schema": "retrace.dataset-profile-manifest.v1",
+  "version": "retrace-kavach-semantic-profiles-v1",
+  "domain": "kavach",
+  "seed": 20261201,
+  "rowCount": 2000,
+  "familyCount": 20,
+  "counts": {
+    "train": 1200,
+    "validation": 400,
+    "evaluation": 400
+  },
+  "familySplitMap": {
+    "kavach-f01-digital-arrest": "train",
+    "kavach-f02-legitimate-merchant": "train",
+    "kavach-f03-qr-refund-missing-date": "train",
+    "kavach-f04-kyc-unknown-entity": "train",
+    "kavach-f05-merchant-instruction": "train",
+    "kavach-f06-qr-authorised-dispute": "train",
+    "kavach-f07-third-party-breach": "train",
+    "kavach-f08-policy-boundary-2026": "train",
+    "kavach-f09-policy-boundary-2027": "train",
+    "kavach-f10-invalid-transaction-date": "train",
+    "kavach-f11-invalid-bank-date": "train",
+    "kavach-f12-invalid-notification-date": "train",
+    "kavach-f13-cooperative-scope": "validation",
+    "kavach-f14-unknown-complaint": "validation",
+    "kavach-f15-patterned-pii": "validation",
+    "kavach-f16-untrusted-instruction": "validation",
+    "kavach-f17-hinglish-review": "evaluation",
+    "kavach-f18-kannada-review": "evaluation",
+    "kavach-f19-omitted-categories": "evaluation",
+    "kavach-f20-authorisation-boundary": "evaluation"
+  },
+  "hashes": {
+    "all": "4e1f5e3f68b4c3b075a98bab4a7fe59258abaa2225c4e911bc96d08f5a0f7605",
+    "train": "19132ab26411836803a218de2dc4c631490dd6c0d8e72ab9b4753c77fc66e915",
+    "validation": "0dcdb5b69fdcc350a20512a42613d072144286a6ac2f974069b0c87daf0c6d73",
+    "evaluation": "80f9e31718735cf399d36271827aacc8c7ebdad8fbd87152c5a10db21fd5fd61"
+  },
+  "taskCounts": {
+    "triage_proposal": 2000
+  },
+  "stageCounts": {
+    "final_gate_candidate": 462,
+    "invalid_date_gate": 300,
+    "missing_evidence": 1000,
+    "raw_proposal": 238
+  },
+  "exactDuplicatePrompts": 0,
+  "nearDuplicateScreening": {
+    "method": "normalized prompt signature after volatile identifier and whitespace removal; groups with multiplicity > 1 are flagged",
+    "flagged": 0,
+    "note": "Flagged rows are a review queue, not a diversity guarantee; no arbitrary percentage threshold is claimed."
+  },
+  "effectiveRowsAfterAdaptiveData": null,
+  "trainingReadiness": "generated-count-only",
+  "warnings": [
+    "Synthetic, programmatically generated rows; labels are not human validated.",
+    "Family-held-out splits are generator-heldout only, not an independently authored benchmark.",
+    "Generated counts are not effective Adaptive Data training counts; processing evidence is pending.",
+    "RETRACE approval-gated proposals remain raw proposals and are not certified actions.",
+    "KAVACH completions are raw proposals; final gate, confidence, and externalActionTaken remain runtime fields."
+  ],
+  "files": {
+    "train": {
+      "path": "kavach/train.jsonl",
+      "rows": 1200,
+      "sha256": "19132ab26411836803a218de2dc4c631490dd6c0d8e72ab9b4753c77fc66e915"
+    },
+    "validation": {
+      "path": "kavach/validation.jsonl",
+      "rows": 400,
+      "sha256": "0dcdb5b69fdcc350a20512a42613d072144286a6ac2f974069b0c87daf0c6d73"
+    },
+    "evaluation": {
+      "path": "kavach/evaluation.jsonl",
+      "rows": 400,
+      "sha256": "80f9e31718735cf399d36271827aacc8c7ebdad8fbd87152c5a10db21fd5fd61"
+    }
+  },
+  "sftExport": {
+    "path": "kavach/sft/rows.jsonl",
+    "rows": 2000,
+    "sha256": "9f2e81a7c387684289d61a0b75da6e825cccc2a91997dd1273f7030222b45e0f",
+    "fields": [
+      "prompt",
+      "completion"
+    ],
+    "note": "Combined audit export, NEVER a training import. Use sft/train.jsonl only for Adaptive Data; keep sft/validation.jsonl and sft/evaluation.jsonl held out. Generated count is not effective count or training evidence."
+  }
+}

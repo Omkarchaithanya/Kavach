@@ -36,7 +36,7 @@ describe("Recovery presentation authority boundary", () => {
     expect(blocked.accepted).toBe(false);
     expect(blocked.state.ledger.at(-1)?.kind).toBe("validator_result");
     expect(isApprovalBlocked(blocked.state)).toBe(true);
-    approveRecovery(session);
+    approveRecovery(session, session.version);
     expect(isApprovalBlocked(publicState(session))).toBe(false);
   });
   it("does not offer approval for an irreversible evidence handoff", () => {

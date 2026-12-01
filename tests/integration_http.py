@@ -50,7 +50,7 @@ def recovery_case(committed, lookup=True, idem=True, amend=True, engine='determi
         state = final['state']
         operations.append({'operation': final['proposal']['operation'] if final['proposal'] else None, 'accepted': final['accepted'], 'reason': final['validatorReason']})
         if state['status'] == 'human_review' and state['approvalRequired'] and 'approval' in final['validatorReason'].lower():
-            state = request('/recovery/approve', {'sessionId': sid}, token)
+            state = request('/recovery/approve', {'sessionId': sid, 'stateVersion': state['version']}, token)
         elif state['status'] in ('complete', 'human_review', 'unknown'):
             break
     assert final is not None

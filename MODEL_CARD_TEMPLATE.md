@@ -5,8 +5,8 @@
 ## Model details
 
 - **Model type:** compact instruction adapter for one-next-step recovery proposals and simulated fraud-triage extraction.
-- **Proposed RETRACE base:** `Qwen/Qwen3.5-0.8B`.
-- **Proposed KAVACH base:** `google/gemma-3-4b-it`.
+- **RETRACE base:** not selected; choose a supported live Adaption model and freeze its exact revision.
+- **KAVACH base:** not selected; choose a supported live Adaption model and freeze its exact revision.
 - **Actual model ID used:** to be filled from the account's `list_models` response.
 - **Adapter/merge status:** no checkpoint has been trained or downloaded. An Adaption export may be a LoRA adapter; it is not automatically a merged full-weight release.
 - **Version/prompt schema:** `retrace.recovery.public.v1`, `kavach.triage.public.v1`, dataset `retrace-kavach-synthetic-v1`.

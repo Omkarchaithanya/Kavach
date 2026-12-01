@@ -1,0 +1,97 @@
+{
+  "schema": "retrace.dataset-profile-manifest.v1",
+  "version": "retrace-kavach-semantic-profiles-v1",
+  "domain": "retrace",
+  "seed": 20261201,
+  "rowCount": 2000,
+  "familyCount": 20,
+  "counts": {
+    "train": 1200,
+    "validation": 400,
+    "evaluation": 400
+  },
+  "familySplitMap": {
+    "retrace-f01-lookup-revision": "train",
+    "retrace-f02-lookup-same-goal": "train",
+    "retrace-f03-lookup-approval": "train",
+    "retrace-f04-lookup-no-amend": "train",
+    "retrace-f05-retry-idempotent": "train",
+    "retrace-f06-retry-revised": "train",
+    "retrace-f07-retry-approval": "train",
+    "retrace-f08-human-nonidempotent": "train",
+    "retrace-f09-human-revised-unknown": "train",
+    "retrace-f10-lookup-large-order": "train",
+    "retrace-f11-lookup-small-order": "train",
+    "retrace-f12-retry-preserve-chairs": "train",
+    "retrace-f13-lookup-odd-quantity": "validation",
+    "retrace-f14-human-no-observation": "validation",
+    "retrace-f15-retry-approved-contract": "validation",
+    "retrace-f16-lookup-revised-approved": "validation",
+    "retrace-f17-lookup-delivery-preserved": "evaluation",
+    "retrace-f18-retry-unchanged-delivery": "evaluation",
+    "retrace-f19-human-review-boundary": "evaluation",
+    "retrace-f20-lookup-counterfactual-pair": "evaluation"
+  },
+  "hashes": {
+    "all": "31cebfb4052fb26deab257839739ac85dceed2fe976d5ef5a9c89cb108a567ab",
+    "train": "372d3e761da81fe7a4c2288179aa73d8b0cbbfbac4917d9668e237ad7b593004",
+    "validation": "782fc164f007541add26c61ca7ead5c41c5ad28f010d5665ea4ca5288d4d994d",
+    "evaluation": "2cbc0e4008734c2c550668ff3eeb3f5c4b92d6d69a61ae9dfd604944de147d01"
+  },
+  "taskCounts": {
+    "intent_compiler": 400,
+    "recovery_proposal": 1600
+  },
+  "stageCounts": {
+    "approval_gate": 231,
+    "clarification": 80,
+    "completion_candidate": 307,
+    "draft": 320,
+    "post_observation": 335,
+    "post_replay": 307,
+    "proposal_initial": 420
+  },
+  "exactDuplicatePrompts": 385,
+  "nearDuplicateScreening": {
+    "method": "normalized prompt signature after volatile identifier and whitespace removal; groups with multiplicity > 1 are flagged",
+    "flagged": 785,
+    "note": "Flagged rows are a review queue, not a diversity guarantee; no arbitrary percentage threshold is claimed."
+  },
+  "effectiveRowsAfterAdaptiveData": null,
+  "trainingReadiness": "generated-count-only",
+  "warnings": [
+    "Synthetic, programmatically generated rows; labels are not human validated.",
+    "Family-held-out splits are generator-heldout only, not an independently authored benchmark.",
+    "Generated counts are not effective Adaptive Data training counts; processing evidence is pending.",
+    "RETRACE approval-gated proposals remain raw proposals and are not certified actions.",
+    "KAVACH completions are raw proposals; final gate, confidence, and externalActionTaken remain runtime fields.",
+    "Near-duplicate screening flagged 785 rows for review."
+  ],
+  "files": {
+    "train": {
+      "path": "retrace/train.jsonl",
+      "rows": 1200,
+      "sha256": "372d3e761da81fe7a4c2288179aa73d8b0cbbfbac4917d9668e237ad7b593004"
+    },
+    "validation": {
+      "path": "retrace/validation.jsonl",
+      "rows": 400,
+      "sha256": "782fc164f007541add26c61ca7ead5c41c5ad28f010d5665ea4ca5288d4d994d"
+    },
+    "evaluation": {
+      "path": "retrace/evaluation.jsonl",
+      "rows": 400,
+      "sha256": "2cbc0e4008734c2c550668ff3eeb3f5c4b92d6d69a61ae9dfd604944de147d01"
+    }
+  },
+  "sftExport": {
+    "path": "retrace/sft/rows.jsonl",
+    "rows": 2000,
+    "sha256": "b860a404a2e52312c3192567e2c4431e3e2602dedaca3a53b5699bb62cedcede",
+    "fields": [
+      "prompt",
+      "completion"
+    ],
+    "note": "Combined audit export, NEVER a training import. Use sft/train.jsonl only for Adaptive Data; keep sft/validation.jsonl and sft/evaluation.jsonl held out. Generated count is not effective count or training evidence."
+  }
+}
