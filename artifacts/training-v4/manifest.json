@@ -1,0 +1,141 @@
+{
+  "schema": "retrace.training-v4-manifest.v1",
+  "version": "retrace-original-v4-training-bundle-20261207",
+  "domain": "retrace",
+  "seed": 20261207,
+  "counts": {
+    "train": 2097,
+    "intent": 1600,
+    "recovery": 497,
+    "intentHeldout": 4,
+    "rowMetadata": 2097
+  },
+  "taskCounts": {
+    "intent_compiler": 1600,
+    "recovery_proposal": 497
+  },
+  "familyCounts": {
+    "retrace-f01-lookup-revision": 64,
+    "retrace-f02-lookup-same-goal": 60,
+    "retrace-f03-lookup-approval": 64,
+    "retrace-f04-lookup-no-amend": 63,
+    "retrace-f05-retry-idempotent": 20,
+    "retrace-f06-retry-revised": 20,
+    "retrace-f07-retry-approval": 20,
+    "retrace-f08-human-nonidempotent": 19,
+    "retrace-f09-human-revised-unknown": 19,
+    "retrace-f10-lookup-large-order": 64,
+    "retrace-f11-lookup-small-order": 64,
+    "retrace-f12-retry-preserve-chairs": 20,
+    "v4-intent-absolute": 160,
+    "v4-intent-approval-instruction": 160,
+    "v4-intent-conflicting-quantities": 160,
+    "v4-intent-explicit-correction": 160,
+    "v4-intent-missing-quantity": 160,
+    "v4-intent-number-words": 160,
+    "v4-intent-out-of-range": 160,
+    "v4-intent-relative-increase": 160,
+    "v4-intent-relative-reduction": 160,
+    "v4-intent-unrelated-scope": 160
+  },
+  "statusCounts": {
+    "active": 497,
+    "clarify": 320,
+    "draft": 800,
+    "rejected": 480
+  },
+  "stageCounts": {
+    "approval_gate": 132,
+    "clarify": 320,
+    "completion_candidate": 102,
+    "draft": 800,
+    "post_observation": 107,
+    "post_replay": 97,
+    "proposal_initial": 59,
+    "rejected": 480
+  },
+  "semanticCounts": {
+    "absolute": 160,
+    "approval_instruction": 160,
+    "conflicting_quantities": 160,
+    "explicit_correction": 160,
+    "missing_quantity": 160,
+    "number_words": 160,
+    "out_of_range": 160,
+    "recovery_ask_human": 74,
+    "recovery_compensate": 50,
+    "recovery_continue": 130,
+    "recovery_keep": 202,
+    "recovery_retry_same_key": 5,
+    "recovery_verify": 36,
+    "relative_increase": 160,
+    "relative_reduction": 160,
+    "unrelated_scope": 160
+  },
+  "hashes": {
+    "train": "9d21e193767facb9b124b80146f518e11a6aa7add7e680d0d8d1ccb423ec1871",
+    "rowMetadata": "32ef4b9a281044d67e891a9b73dba9838ed938d2a392bd8efc2652279295d164",
+    "intentHeldout": "34d5db09fcbf892a128107fb9d65a54f4f7ea732814638852f72b6889ca2ce84"
+  },
+  "files": {
+    "train": {
+      "path": "train.jsonl",
+      "rows": 2097,
+      "sha256": "9d21e193767facb9b124b80146f518e11a6aa7add7e680d0d8d1ccb423ec1871",
+      "fields": [
+        "prompt",
+        "completion"
+      ]
+    },
+    "rowMetadata": {
+      "path": "rowmetadata.jsonl",
+      "rows": 2097,
+      "sha256": "32ef4b9a281044d67e891a9b73dba9838ed938d2a392bd8efc2652279295d164"
+    },
+    "intentHeldout": {
+      "path": "intent-heldout.jsonl",
+      "rows": 4,
+      "sha256": "34d5db09fcbf892a128107fb9d65a54f4f7ea732814638852f72b6889ca2ce84"
+    },
+    "audit": {
+      "path": "audit.json"
+    }
+  },
+  "importContract": {
+    "flatStringColumnsOnly": true,
+    "allowedFields": [
+      "prompt",
+      "completion"
+    ],
+    "metadataIncludedInImport": false,
+    "heldoutIncludedInImport": false,
+    "completionEncoding": "JSON object serialized as a UTF-8 string; preserve it as text"
+  },
+  "adaptionImportBlueprint": {
+    "suggestion": "Use prompt and completion as string columns; preserve prompt text exactly and return strict completion JSON, then parse and validate generated targets against the original cases and versioned schemas.",
+    "promptColumn": "prompt",
+    "completionColumn": "completion",
+    "metadataJoinKey": "Exact unchanged prompt SHA-256 joined locally to rowmetadata.jsonl; the flat import has no row ID. Fail closed if linkage changes; never upload heldout metadata.",
+    "heldoutPolicy": "intent-heldout.jsonl is frozen evaluation-only and is not sent to Adaption",
+    "quoteRequiredBeforePaidRun": true
+  },
+  "status": {
+    "exportStatus": "review_required",
+    "trainingReadiness": "not_training_ready",
+    "humanSemanticLabelReview": "not_performed",
+    "adaptiveData": "not_processed",
+    "effectiveAdaptiveDataRows": null,
+    "modelTraining": "not_started",
+    "checkpoint": null,
+    "readinessGuarantee": false,
+    "independentBenchmarkClaim": false
+  },
+  "warnings": [
+    "Original rows are synthetic and programmatically authored; labels are not human validated.",
+    "The deterministic rules control is reported separately and is not the authored label source.",
+    "Recovery rows are runtime-generated active train-family gold proposals, not human annotations.",
+    "The v4 intent holdout is generator-authored and frozen locally, not an externally independent benchmark.",
+    "Adaptive Data processing, effective counts, AutoScientist runs, model training, inference integration, and release remain unperformed.",
+    "No readiness guarantee or model improvement claim is made."
+  ]
+}

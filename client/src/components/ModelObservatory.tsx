@@ -11,60 +11,16 @@ import {
   RotateCw,
 } from "lucide-react";
 import { Link } from "wouter";
+import type { ModelLifecycle as ModelLifecycleSnapshot } from "@shared/modelLifecycle";
+import { trainingSeedPresentation } from "@shared/modelLifecycle";
 import "./ModelObservatory.css";
 
-type TrainingSeedStatus = "preparing" | "validated" | "imported" | "blocked";
-type RunStatus =
-  | "not_started"
-  | "awaiting_approval"
-  | "running"
-  | "succeeded"
-  | "failed";
+type RunStatus = ModelLifecycleSnapshot["adaptiveData"]["status"];
 type StationId =
   | "data"
   | "adaptive-data"
   | "autoscientist"
   | "evaluation-release";
-
-type ModelLifecycleSnapshot = {
-  schema: "retrace.model-lifecycle.v1";
-  observedAt: string;
-  source: "adaption-connector-snapshot";
-  account: {
-    datasetCount: number;
-    trainingRunCount: number;
-  };
-  trainingSeed: {
-    status: TrainingSeedStatus;
-    rowCount: number | null;
-    datasetId: string | null;
-    sha256: string | null;
-  };
-  adaptiveData: {
-    status: RunStatus;
-    runId: string | null;
-    estimatedCredits: number | null;
-    effectiveRows: number | null;
-  };
-  autoscientist: {
-    status: RunStatus;
-    runId: string | null;
-    baseModel: string | null;
-    bestWinRate: number | null;
-  };
-  visualize: {
-    status: "not_used" | "recorded";
-  };
-  weights: {
-    status: "not_available" | "downloaded" | "verified";
-  };
-  inference: {
-    source: "rules_or_hosted_demo" | "trained_checkpoint";
-    trainedModelActive: boolean;
-    hostedModel: string;
-  };
-  nextAction: string;
-};
 
 type SnapshotState = "loading" | "ready" | "error";
 
@@ -121,13 +77,6 @@ const stations: Array<{
   },
 ];
 
-const trainingSeedLabels: Record<TrainingSeedStatus, string> = {
-  preparing: "Preparing",
-  validated: "Validated",
-  imported: "Imported",
-  blocked: "Blocked",
-};
-
 const runLabels: Record<RunStatus, string> = {
   not_started: "Not started",
   awaiting_approval: "Awaiting approval",
@@ -167,12 +116,7 @@ function statusForStation(
 ): { label: string; tone: "quiet" | "good" | "warn" | "bad" } {
   if (!snapshot) return { label: "Awaiting snapshot", tone: "quiet" };
   if (station === "data") {
-    const status = snapshot.trainingSeed.status;
-    return {
-      label: trainingSeedLabels[status],
-      tone:
-        status === "blocked" ? "bad" : status === "imported" ? "good" : "warn",
-    };
+    return trainingSeedPresentation(snapshot.trainingSeed);
   }
   if (station === "adaptive-data") {
     const status = snapshot.adaptiveData.status;
@@ -286,7 +230,7 @@ function StationDetails({
       <dl className="observatory-detail-list">
         <DetailRow
           label="Seed status"
-          value={trainingSeedLabels[snapshot.trainingSeed.status]}
+          value={trainingSeedPresentation(snapshot.trainingSeed).label}
         />
         <DetailRow
           label="Rows"

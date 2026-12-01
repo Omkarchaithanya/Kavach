@@ -1,0 +1,13 @@
+{
+  "schema": "retrace.adaption-import-attempt.v1",
+  "observedAt": "2026-12-01T17:47:05.560416+00:00",
+  "processingModeRequested": "raw",
+  "sourceSha256": "9d21e193767facb9b124b80146f518e11a6aa7add7e680d0d8d1ccb423ec1871",
+  "requestedRows": 2097,
+  "outcome": "connector_url_validation_rejected",
+  "reason": "Manus CDN host is not accepted as Hugging Face, Kaggle, Google Sheets, public S3 or Cloud Storage URL",
+  "datasetId": null,
+  "processingLaunched": false,
+  "trainingLaunched": false,
+  "nextPath": "native file upload in the signed-in app"
+}

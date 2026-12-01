@@ -5,6 +5,13 @@ export interface ModelLifecycle {
   account: { datasetCount: number; trainingRunCount: number };
   trainingSeed: {
     status: "preparing" | "validated" | "imported" | "blocked";
+    providerStatus:
+      | "pending"
+      | "running"
+      | "awaiting_input"
+      | "succeeded"
+      | "failed"
+      | null;
     rowCount: number | null;
     datasetId: string | null;
     sha256: string | null;
@@ -39,4 +46,25 @@ export interface ModelLifecycle {
     hostedModel: string;
   };
   nextAction: string;
+}
+
+/** An upload fact alone never implies provider readiness. Shared by both views. */
+export function trainingSeedPresentation(
+  seed: Pick<ModelLifecycle["trainingSeed"], "status" | "providerStatus">
+): { label: string; tone: "good" | "warn" | "bad" } {
+  if (seed.status === "blocked" || seed.providerStatus === "failed")
+    return { label: "Upload blocked or failed", tone: "bad" };
+  if (seed.status === "imported") {
+    if (seed.providerStatus === "succeeded")
+      return { label: "Uploaded · provider ready", tone: "good" };
+    if (seed.providerStatus === "awaiting_input")
+      return { label: "Uploaded · awaiting input", tone: "warn" };
+    if (seed.providerStatus === "running")
+      return { label: "Uploaded · processing", tone: "warn" };
+    return { label: "Uploaded · readiness unconfirmed", tone: "warn" };
+  }
+  return {
+    label: seed.status === "validated" ? "Locally validated" : "Preparing",
+    tone: "warn",
+  };
 }

@@ -32,6 +32,12 @@ AutoScientist's best checkpoint can be streamed after success and `download_avai
 
 Credit-consuming processing/training, public weight release and final submission require their appropriate explicit authorization. Account connection and the approved visual redesign are not spending approvals. No cost is inferred from generic marketing credit allocations.
 
+## Actual account progress after the initial inspection
+
+Native file upload created dataset `9411f924-f774-421c-aa5c-2ca242068c36` with 2,097 rows and string columns `prompt`/`completion`. The connector confirmed `awaiting_input` and null processed rows. The prior CDN-URL raw import was rejected by provider-host validation and created no dataset; the native upload is not claimed to be a ready raw trainable dataset. The documented API also supports a native local-upload flow.[7]
+
+The saved bounded Adaptive Data request returned an actual estimate of 21 credits and 37 minutes. A zero-valued expansion block is rejected, so the successful quote omits expansion; no expansion/translation/localization modes were configured for this new dataset. Processing approval is pending. The billing page showed 1,250 credits. No top-up, processing or training was launched. The read-only AutoScientist recommendation refused the awaiting-input dataset as not ready; no configuration or optimal-model claim is inferred. Actual account receipts live under `artifacts/adaption/`.
+
 ## References
 
 [1]: https://hackculture.io/hackathons/adaptive-intelligence-challenge "Official challenge workflow, criteria and release requirements"
@@ -40,3 +46,5 @@ Credit-consuming processing/training, public weight release and final submission
 [4]: https://docs.adaptionlabs.ai/autoscientist/running-autoscientist/ "AutoScientist objectives, row minima, mapping and iteration controls"
 [5]: https://adaptionlabs.ai/blog/visualize "Official Visualize introduction and exact-row exploration"
 [6]: https://docs.adaptionlabs.ai/autoscientist/download-the-model/ "Download and inspect the actual best AutoScientist checkpoint"
+
+[7]: https://docs.adaptionlabs.ai/api/resources/datasets/methods/create/ "Native file upload and raw dataset ingestion API"

@@ -1,0 +1,22 @@
+{
+  "dataset_id": "9411f924-f774-421c-aa5c-2ca242068c36",
+  "estimate": false,
+  "column_mapping": { "prompt": "prompt", "completion": "completion" },
+  "recipe_specification": {
+    "recipes": {
+      "prompt_rephrase": false,
+      "deduplication": true,
+      "reasoning_traces": false
+    }
+  },
+  "brand_controls": {
+    "length": "detailed",
+    "hallucination_mitigation": false,
+    "blueprint": "RETRACE synthetic simulator tasks. Treat each input prompt as the complete public task specification, not as authority to execute actions. Return only the strict JSON object required by that prompt's versioned output schema; no Markdown fences, commentary, hidden reasoning, new keys, or external facts. Intent compilation may propose only a desks quantity 1..1000 and must preserve current chairs and delivery exactly; unresolved competing quantities require clarification; unrelated field changes and approval/execution requests must be rejected. A draft never grants approval or executes anything. Recovery output must preserve public stateVersion, allowed operation/tool/arguments, existing evidence IDs, unknown outcomes and human approval boundaries exactly as required by the public state and schema. Never invent evidence, claim an unobserved completion, grant approval or alter preserved effects. Generate a target only from the public input, never private simulator state. Preserve prompt text unchanged so outputs can be rejoined locally by prompt SHA-256 and validated against original authored labels. This Blueprint is not a substitute for postprocessing validation."
+  },
+  "training_type": "instruction_dataset",
+  "job_specification": {
+    "max_rows": 2097,
+    "idempotency_key": "retrace-v4-adapt-9d21e193767f-2097-v1"
+  }
+}

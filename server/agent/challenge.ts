@@ -146,6 +146,60 @@ const registry: {
     kind: "guide",
   },
   {
+    id: "model-lifecycle-v4",
+    label: "Observed model lifecycle — timestamped snapshot, not live",
+    relative: "artifacts/adaption/model-lifecycle.json",
+    kind: "data",
+  },
+  {
+    id: "training-manifest-v4",
+    label: "Original V4 training-only seed manifest — review required",
+    relative: "artifacts/training-v4/manifest.json",
+    kind: "data",
+  },
+  {
+    id: "training-seed-v4",
+    label: "Original V4 synthetic training seed — not processed targets",
+    relative: "artifacts/training-v4/train.jsonl",
+    kind: "data",
+  },
+  {
+    id: "training-audit-v4",
+    label: "V4 schema, semantic and frozen-held-out screening audit",
+    relative: "artifacts/training-v4/audit.json",
+    kind: "data",
+  },
+  {
+    id: "training-metadata-v4",
+    label: "V4 local row lineage — not included in account upload",
+    relative: "artifacts/training-v4/rowmetadata.jsonl",
+    kind: "data",
+  },
+  {
+    id: "adaption-import-v4",
+    label: "Actual V4 native upload receipt — processing still pending",
+    relative: "artifacts/adaption/import-v4.json",
+    kind: "data",
+  },
+  {
+    id: "adaptive-data-quote-v4",
+    label: "Actual bounded Adaptive Data estimate — not a run receipt",
+    relative: "artifacts/adaption/adaptive-data-quote-v4.json",
+    kind: "data",
+  },
+  {
+    id: "adaptive-data-request-v4",
+    label: "Exact proposed Adaptive Data request — execution requires approval",
+    relative: "artifacts/adaption/adaptive-data-request-v4.json",
+    kind: "data",
+  },
+  {
+    id: "training-practices-v4",
+    label: "TRL, PEFT and evaluation-harness practices — cited synthesis",
+    relative: "docs/TRAINING_IMPROVEMENTS_V4.md",
+    kind: "guide",
+  },
+  {
     id: "adaptive-data",
     label: "Actual Adaptive Data processing receipt",
     relative: "artifacts/adaption/processed-dataset.json",
@@ -263,8 +317,13 @@ export async function challengeEvidence(): Promise<ChallengeEvidence> {
         title: "Quality & originality of the adapted dataset",
         status: "partial",
         explanation:
-          "Original profiles and frozen hashes exist. Training-only quarantine retains 961 RETRACE and 1,200 KAVACH review-required candidates. Held-out duplicate queues and semantic labels remain unresolved; no Adaptive Data effective-row receipt exists.",
+          "Historical quarantine retains 961 RETRACE and 1,200 KAVACH candidates unchanged. A separate V4 seed has 2,097 original synthetic training rows and an actual account upload. Programmatic checks are not completed human annotation; Adaptive Data effective rows remain unknown.",
         artifactIds: [
+          "training-manifest-v4",
+          "training-seed-v4",
+          "training-audit-v4",
+          "training-metadata-v4",
+          "adaption-import-v4",
           "retrace-manifest",
           "kavach-manifest",
           "hygiene-summary",
@@ -287,9 +346,12 @@ export async function challengeEvidence(): Promise<ChallengeEvidence> {
         title: "Technical use of Adaptive Data, AutoScientist & Visualize",
         status: "partial",
         explanation:
-          "Adaption account access and its live base-model catalog were verified read-only. Actual processing, row-backed Visualize analysis and training have not run.",
+          "A 2,097-row native upload and a real bounded Adaptive Data estimate exist. The timestamped lifecycle receipt is the current observed state, not a live event stream. A quote is not processing; row-backed Visualize, AutoScientist and trained inference remain separate evidence gates.",
         artifactIds: [
           "adaption-connection",
+          "model-lifecycle-v4",
+          "adaption-import-v4",
+          "adaptive-data-quote-v4",
           "adaptive-data",
           "visualize",
           "autoscientist",
@@ -320,7 +382,7 @@ export async function challengeEvidence(): Promise<ChallengeEvidence> {
         label: "Adaptive Data",
         status: "pending",
         detail:
-          "Connection verified; no dataset imported or processed. Estimate and inspect transformations before committing credits.",
+          "V4 seed uploaded: 2,097 rows. Bounded quote: 21 credits, about 37 minutes; not a processing result. See the lifecycle receipt for the latest observed operation state and keep effective rows unknown until measured.",
         href: "https://docs.adaptionlabs.ai/adaptive-data-quickstart/",
       },
       {
@@ -370,7 +432,7 @@ export async function challengeEvidence(): Promise<ChallengeEvidence> {
     adaptedResult: null,
     modelRelease: { huggingFace: null, kaggle: null },
     blockers: [
-      "Review labels and unresolved held-out duplicate queues. RETRACE has only 961 retained training candidates; add original reviewed diversity, never pad counts.",
+      "Review V4 synthetic labels and generated targets; the 2,097-row seed is separate from the preserved 961-row historical candidate. Four new held-out intent cases are a smoke fixture, not an adequate independent benchmark.",
       "Run Adaptive Data and record real effective counts; complete Visualize findings.",
       "Measure an untouched supported compact base, then train and evaluate its genuine adapted weights.",
       "Release the actual load-tested weights on both Hugging Face and Kaggle after license checks.",

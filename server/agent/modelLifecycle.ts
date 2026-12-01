@@ -25,6 +25,9 @@ export const modelLifecycleSchema = z
     trainingSeed: z
       .object({
         status: z.enum(["preparing", "validated", "imported", "blocked"]),
+        providerStatus: z
+          .enum(["pending", "running", "awaiting_input", "succeeded", "failed"])
+          .nullable(),
         rowCount: z.number().int().nonnegative().nullable(),
         datasetId: z.string().uuid().nullable(),
         sha256: z
@@ -86,6 +89,14 @@ export const modelLifecycleSchema = z
           "An observed processing/training operation requires its real run identity."
         );
       }
+    }
+    if (
+      receipt.adaptiveData.status === "succeeded" &&
+      receipt.adaptiveData.effectiveRows === null
+    ) {
+      reject(
+        "Successful Adaptive Data requires an observed effective row count."
+      );
     }
     if (
       receipt.autoscientist.status === "succeeded" &&

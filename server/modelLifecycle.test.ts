@@ -7,6 +7,7 @@ import {
 } from "./agent/modelLifecycle";
 import { workbenchRouter } from "./agent/http";
 import { invokeLLM } from "./_core/llm";
+import { trainingSeedPresentation } from "../shared/modelLifecycle";
 
 vi.mock("./_core/llm", () => ({ invokeLLM: vi.fn() }));
 
@@ -18,6 +19,49 @@ describe("observed model lifecycle", () => {
     expect(receipt.inference.source).toBe("rules_or_hosted_demo");
     expect(receipt.autoscientist.bestWinRate).toBeNull();
     expect(receipt.weights.status).toBe("not_available");
+  });
+
+  it("never presents an awaiting-input or unknown-ready upload as green", async () => {
+    const receipt = await modelLifecycleEvidence();
+    const awaiting = {
+      ...receipt.trainingSeed,
+      status: "imported" as const,
+      providerStatus: "awaiting_input" as const,
+    };
+    expect(trainingSeedPresentation(awaiting)).toEqual({
+      label: "Uploaded · awaiting input",
+      tone: "warn",
+    });
+    expect(
+      trainingSeedPresentation({ ...awaiting, providerStatus: null }).tone
+    ).toBe("warn");
+    expect(
+      trainingSeedPresentation({ ...awaiting, providerStatus: "running" }).tone
+    ).toBe("warn");
+    expect(
+      trainingSeedPresentation({ ...awaiting, providerStatus: "succeeded" })
+        .tone
+    ).toBe("good");
+  });
+
+  it("requires observed effective rows before successful Adaptive Data", async () => {
+    const receipt = await modelLifecycleEvidence();
+    const completed = {
+      ...receipt,
+      adaptiveData: {
+        ...receipt.adaptiveData,
+        status: "succeeded",
+        runId: "observed-test-run",
+        effectiveRows: null,
+      },
+    };
+    expect(modelLifecycleSchema.safeParse(completed).success).toBe(false);
+    expect(
+      modelLifecycleSchema.safeParse({
+        ...completed,
+        adaptiveData: { ...completed.adaptiveData, effectiveRows: 0 },
+      }).success
+    ).toBe(true);
   });
 
   it("rejects an untrained engine being relabeled as an active trained checkpoint", async () => {

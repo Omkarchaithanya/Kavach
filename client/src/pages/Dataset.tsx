@@ -16,6 +16,7 @@ import {
 import type { DatasetProfileResult, DatasetProfileRow } from "@shared/dataset";
 import type { DatasetRow } from "@shared/workbench";
 import DataHygienePanel from "@/components/DataHygienePanel";
+import TrainingSeedEvidence from "@/components/TrainingSeedEvidence";
 import { api, download, jsonl } from "@/lib/workbench";
 import "@/components/DatasetLab.css";
 
@@ -299,6 +300,8 @@ export default function Dataset() {
           </span>
         </div>
       </header>
+
+      {domain === "retrace" && <TrainingSeedEvidence />}
 
       <section
         className="dataset-lab__control-card"

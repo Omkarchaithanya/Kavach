@@ -1,0 +1,48 @@
+{
+  "schema": "retrace.v4-http-evidence.v1",
+  "observedAt": "2026-12-01T17:58:08.252541+00:00",
+  "lifecycle": {
+    "status": 200,
+    "noStore": true,
+    "providerStatus": "awaiting_input",
+    "rows": 2097,
+    "effectiveRows": null,
+    "trainedModelActive": false
+  },
+  "artifactDownloads": [
+    {
+      "artifactId": "training-seed-v4",
+      "status": 200,
+      "sha256Matched": true
+    },
+    {
+      "artifactId": "training-manifest-v4",
+      "status": 200,
+      "sha256Matched": true
+    },
+    {
+      "artifactId": "training-audit-v4",
+      "status": 200,
+      "sha256Matched": true
+    },
+    {
+      "artifactId": "adaption-import-v4",
+      "status": 200,
+      "sha256Matched": true
+    },
+    {
+      "artifactId": "adaptive-data-quote-v4",
+      "status": 200,
+      "sha256Matched": true
+    },
+    {
+      "artifactId": "adaptive-data-request-v4",
+      "status": 200,
+      "sha256Matched": true
+    }
+  ],
+  "compactResultsAbsent": true,
+  "hostedCalls": 0,
+  "processingLaunches": 0,
+  "trainingLaunches": 0
+}

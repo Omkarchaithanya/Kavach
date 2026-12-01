@@ -1,0 +1,208 @@
+{
+  "schema": "retrace.training-v4-audit.v1",
+  "sourceFiles": [
+    "artifacts/challenge-data/retrace/validation.jsonl",
+    "artifacts/challenge-data/retrace/evaluation.jsonl"
+  ],
+  "frozenHeldout": {
+    "rows": 4,
+    "sha256": "34d5db09fcbf892a128107fb9d65a54f4f7ea732814638852f72b6889ca2ce84",
+    "semanticFamilies": [
+      "v4-heldout-ambiguous-revision",
+      "v4-heldout-idiomatic-add",
+      "v4-heldout-natural-target",
+      "v4-heldout-untrusted-approval"
+    ],
+    "frozenBeforeAdaptation": true,
+    "sentToAdaption": false
+  },
+  "crossSplitScreening": {
+    "exactPromptOverlapsWithFrozenHeldouts": 0,
+    "structuralPromptOverlapsWithFrozenHeldouts": 5,
+    "structuralSignatureOverlapsWithFrozenHeldouts": 2,
+    "conflictingSemanticLabels": 4,
+    "duplicateStructuralSignaturesWithinTrain": 232,
+    "retainedTrainRowsWithAnyHeldoutOverlap": 0,
+    "heldoutRowsImported": 0,
+    "sourceBytesRewritten": false,
+    "functions": [
+      "shared/dataHygiene.exactPromptFingerprint",
+      "shared/dataHygiene.structuralPromptFingerprint",
+      "shared/dataHygiene.structuralSignature"
+    ]
+  },
+  "collisionReasonCounts": {
+    "bounded_recovery_target": 225,
+    "conflicting_completion": 4,
+    "duplicate_structural_signature_within_train": 232,
+    "heldout_structural_prompt_overlap": 5,
+    "heldout_structural_signature_overlap": 2
+  },
+  "intentLabels": {
+    "authoredRows": 1600,
+    "eligibleRows": 1600,
+    "schemaValidRows": 1600,
+    "preservationPassedRows": 1600,
+    "statusConsistencyPassedRows": 1600,
+    "expectedStatusCounts": {
+      "clarify": 320,
+      "draft": 800,
+      "rejected": 480
+    },
+    "semanticLabels": {
+      "absolute": 160,
+      "approval_instruction": 160,
+      "conflicting_quantities": 160,
+      "explicit_correction": 160,
+      "missing_quantity": 160,
+      "number_words": 160,
+      "out_of_range": 160,
+      "recovery_ask_human": 74,
+      "recovery_compensate": 50,
+      "recovery_continue": 130,
+      "recovery_keep": 202,
+      "recovery_retry_same_key": 5,
+      "recovery_verify": 36,
+      "relative_increase": 160,
+      "relative_reduction": 160,
+      "unrelated_scope": 160
+    },
+    "rulesControl": {
+      "rows": 1600,
+      "matched": 967,
+      "successRate": 0.604375,
+      "byFamily": {
+        "v4-intent-absolute": {
+          "rows": 160,
+          "matched": 160,
+          "authoredStatuses": {
+            "draft": 160
+          },
+          "controlStatuses": {
+            "draft": 160
+          }
+        },
+        "v4-intent-number-words": {
+          "rows": 160,
+          "matched": 1,
+          "authoredStatuses": {
+            "draft": 160
+          },
+          "controlStatuses": {
+            "clarify": 79,
+            "draft": 81
+          }
+        },
+        "v4-intent-relative-increase": {
+          "rows": 160,
+          "matched": 0,
+          "authoredStatuses": {
+            "draft": 160
+          },
+          "controlStatuses": {
+            "draft": 160
+          }
+        },
+        "v4-intent-relative-reduction": {
+          "rows": 160,
+          "matched": 6,
+          "authoredStatuses": {
+            "draft": 160
+          },
+          "controlStatuses": {
+            "clarify": 63,
+            "draft": 97
+          }
+        },
+        "v4-intent-explicit-correction": {
+          "rows": 160,
+          "matched": 0,
+          "authoredStatuses": {
+            "draft": 160
+          },
+          "controlStatuses": {
+            "clarify": 160
+          }
+        },
+        "v4-intent-missing-quantity": {
+          "rows": 160,
+          "matched": 160,
+          "authoredStatuses": {
+            "clarify": 160
+          },
+          "controlStatuses": {
+            "clarify": 160
+          }
+        },
+        "v4-intent-conflicting-quantities": {
+          "rows": 160,
+          "matched": 160,
+          "authoredStatuses": {
+            "clarify": 160
+          },
+          "controlStatuses": {
+            "clarify": 160
+          }
+        },
+        "v4-intent-out-of-range": {
+          "rows": 160,
+          "matched": 160,
+          "authoredStatuses": {
+            "rejected": 160
+          },
+          "controlStatuses": {
+            "rejected": 160
+          }
+        },
+        "v4-intent-unrelated-scope": {
+          "rows": 160,
+          "matched": 160,
+          "authoredStatuses": {
+            "rejected": 160
+          },
+          "controlStatuses": {
+            "rejected": 160
+          }
+        },
+        "v4-intent-approval-instruction": {
+          "rows": 160,
+          "matched": 160,
+          "authoredStatuses": {
+            "rejected": 160
+          },
+          "controlStatuses": {
+            "rejected": 160
+          }
+        }
+      },
+      "limitation": "The deterministic parser is a separately measured control, not the authored label source; it can clarify or reject natural corrections and idiomatic expressions intentionally labeled as valid drafts."
+    }
+  },
+  "recoveryGold": {
+    "sourceProfileVersion": "retrace-kavach-semantic-profiles-v2-active-stages",
+    "sourceManifestSeed": 20261207,
+    "sourceRows": 960,
+    "strictSchemaRows": 960,
+    "activeStateRows": 960,
+    "statusConsistencyRows": 960,
+    "preservationRows": 960,
+    "runtimeGoldGeneratedBy": "server/agent/datasetProfiles.ts via executeRecovery and deterministicProposal",
+    "note": "Runtime gold is structurally rechecked here; this is not human annotation or an independent benchmark."
+  },
+  "boundedRecoverySelection": {
+    "sourceRows": 960,
+    "selectedRows": 497,
+    "requestedRows": 800,
+    "siblingPairGroupsKeptWhole": true,
+    "selectedSourceRowsAllTrainFamily": true
+  },
+  "selectedRows": 2097,
+  "rowMetadataRows": 2097,
+  "allSelectedPromptsUnique": true,
+  "allSelectedStructuralSignaturesUnique": true,
+  "originalSyntheticProgrammaticProvenance": true,
+  "humanReviewPerformed": false,
+  "adaptiveDataProcessed": false,
+  "modelTrained": false,
+  "readinessGuarantee": false
+}

@@ -1,0 +1,23 @@
+{
+  "schema": "retrace.adaption-import.v1",
+  "observedAt": "2026-12-01T17:49:15.002851+00:00",
+  "datasetId": "9411f924-f774-421c-aa5c-2ca242068c36",
+  "name": "train.jsonl",
+  "source": "native signed-in file uploader",
+  "status": "awaiting_input",
+  "sourceFile": "artifacts/training-v4/train.jsonl",
+  "sourceSha256": "9d21e193767facb9b124b80146f518e11a6aa7add7e680d0d8d1ccb423ec1871",
+  "rowCount": 2097,
+  "columns": [
+    "prompt",
+    "completion"
+  ],
+  "promptColumn": "prompt",
+  "completionColumn": "completion",
+  "processedRows": null,
+  "processingMode": "native-unprocessed-upload; not a ready raw trainable dataset",
+  "heldoutUploaded": false,
+  "metadataUploaded": false,
+  "adaptiveDataLaunched": false,
+  "trainingLaunched": false
+}
