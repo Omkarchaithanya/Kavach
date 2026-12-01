@@ -1,0 +1,97 @@
+# RETRACE × KAVACH v2 — proposed competition upgrade
+
+**Status: awaiting visual-direction approval.** The current working application remains intact. This plan replaces the previous Telex aesthetic, not the validated safety contracts. No v2 implementation or model training is claimed yet.
+
+## Competition thesis
+
+**Adaptive Evidence Control Room: a custom model that interprets changed intent and proposes the next evidence-backed step when an interrupted workflow’s outcome is uncertain.** RETRACE is the central learning experiment; KAVACH is a conservative domain application of the same evidence-before-action principle. Present one coherent entry rather than two disconnected products.
+
+The official rubric rewards baseline improvement, original/quality data, practical applicability, use of Adaptive Data/AutoScientist/Visualize, and reproducible open weights on both required hosts. It does not publish numeric scoring weights. The upgraded frontend should make those proofs legible. Attractive visuals are a presentation advantage, not a substitute for actual training or evaluation. The verified final submission deadline is 17 December 2026 at 23:59 IST, and submitted solutions cannot be modified. [1] [2]
+
+There is a substantive weakness beyond the old UI: structured intent is already supplied to the recovery model, and a rules control handles the simulator well. Add a bounded language-understanding task rather than merely training a model to memorize `VERIFY`. The proposed **Intent Compiler** accepts an authorized user revision, returns a typed draft of the changed quantity/preserved obligations or a clarification request, and requires human confirmation before applying it. Extraction quality and recovery quality are measured separately. It cannot grant approvals, edit unrelated obligations, or infer an authorized financial action from complaint text.
+
+## What will be improved in this pass
+
+### A distinctive experiment, not a generic chatbot
+
+Add a **Twin-World Lab** inside Recovery. One canonical visible situation is evaluated against two opposite hidden timeout outcomes. Before an authoritative observation, the same public input must lead to the same admissible next step. After evidence distinguishes the worlds, the trajectories may diverge. Show actual prompt hashes, the proposal, validator decision, preserved work, and observed outcomes. Hidden world controls are judge-only simulator settings; they never enter model input. Do not label this as new theoretical prior art or general production reliability.
+
+A public-state timeline and causal map make the sequence visible: changed intent → model proposal → validator → observation → confirmation or human review. The graph is rendered from actual state and ledger data, not decorative “AI activity.” Interactive replay can inspect an earlier public stage without executing a second action. Running a hosted model remains an explicit, budgeted choice.
+
+### A coherent KAVACH application
+
+Show the raw proposed triage recommendation beside the runtime’s final gated decision, missing evidence, applicable policy version, and human handoff. Keep `UNCALIBRATED` and `externalActionTaken: false` immediately visible. A shared redacted evidence packet/case identity connects the two modules at the evidence layer; it does not pretend that a procurement recovery is a banking workflow or execute account changes.
+
+Fix the canonical evidence-label defect before expanding the dataset: use the same policy/date/missing-evidence rules in runtime and data generation, and compare gold annotations with actual deterministic runtime output rather than with a duplicate helper.
+
+### Better original data and reproducible evidence
+
+Author domain-specific semantic families, not rationale-only copies. Aim for a bounded first profile of 20 families and 2,000 rows per domain, with family-held-out 1,200 training / 400 validation / 400 evaluation rows. Those are generated targets, not validated effective training counts or proof of diversity. Report exact duplicates and semantic coverage, and flag near-duplicates for review.
+
+RETRACE rows include multiple real public observation stages and the Intent Compiler task. KAVACH includes legitimate controls, ambiguous authorization/entity scope, policy date boundaries, missing evidence, patterned PII, and untrusted instructions. Both domains must have nonzero validation and evaluation coverage; the current zero-KAVACH-evaluation gap must disappear. Keep sibling variants and counterfactual pairs in one partition. Freeze a versioned held-out manifest before tuning; do not call a generator-held-out test an externally authored independent benchmark.
+
+Data Lab will expose domain, task, family, stage, and partition views, real row counts, canonical hashes, and exports. Training readiness separates generated row counts from actual Adaptive Data effective rows, which stay unknown until obtained from the account. SFT requires the real processed count to meet the platform minimum; there is no padding with copied examples. [3]
+
+Evaluation will separate language/intent extraction, raw proposal errors, validator shielding, oracle-backed outcomes, and triage gating. Actual untouched compact-base and adapted results remain blank until run. The existing two hosted frontier pilots are not compact-model baseline evidence.
+
+### A short judge journey and honest release board
+
+Provide a guided walkthrough within the workbench: understand the changed-intent problem, run the twin-world case, inspect the proposal/runtime boundary, inspect the dataset, and open the benchmark/release evidence. The walkthrough focuses attention, but never silently launches paid calls or submits anything.
+
+The release board maps the official rubric to real artifacts: dataset manifest, Adaptive Data processing evidence, Visualize findings, AutoScientist run, compact baseline comparison, model card, reproducibility commands, and Hugging Face/Kaggle links. Missing evidence stays pending. User-entered account metadata is explicitly unverified unless checked against the actual platform; no fabricated readiness score or live training animation.
+
+## Proposed frontend: Causal Control Room
+
+**Mode:** Redesign · Overhaul. Preserve the product name, arrow-and-shield logo, existing routes and primary navigation labels, typed APIs, authorization/approval boundaries, exports, accessibility, and explicit simulation warnings. Add the new experiments inside the existing page architecture rather than losing working journeys.
+
+The existing UI has small institutional labels, stacked forms, many uniform panels, and no dominant visual explanation of the agent’s behavior. Replace that visual language with a custom spatial information system. Generic neon gradients and heavy cinematic WebGL do not fit this evidence-heavy tool; none of the stock cinematic recipes alone fits, so this is an explicitly proposed custom direction.
+
+**Design read:** futuristic research control room for judges and builders; laptop-first and mobile-usable; visual variance 7, motion 4, density 7, asset dependence 2, brand fidelity 6. A stable navigation spine contains one expressive layer: the live causal experiment canvas. The rest stays readable and operational.
+
+**Narrative role:** an immediately usable experiment, not a marketing title screen. **Viewing distance:** laptop/phone, with sufficiently large text. **Visual temperature:** precise, ambitious, calm. **Capacity:** one primary canvas, compact controls, progressive disclosure for raw JSON and ledger detail.
+
+**Color philosophy:** carbon-green dark surfaces (`#101412`), off-white text (`#EDF2EA`), muted green-gray (`#89938A`), and one ownable citron signal (`#C6F36A`). Amber/red are reserved for review/error semantics. A matching light mode preserves the same roles. No purple gradient, fake particle field, or unrelated palette.
+
+**Typography:** Space Grotesk for headings/body and JetBrains Mono for evidence IDs, schema labels, hashes, and code. Larger 16px body copy, a restrained fluid display scale, and clearer distinctions between primary action, explanatory text, and technical detail.
+
+**Layout:** compact navigation rail; a slim mission header; an asymmetric canvas-and-inspector composition; two observed worlds arranged as a deliberate fork; deeper evidence in expandable drawers. Mobile stacks the same hierarchy with accessible controls rather than shrinking a desktop cockpit.
+
+**Signature elements:** a fine causal track, evidence-stamped observations, a numbered experiment breadcrumb, a high-contrast confirmation surface, and a ledger scrubber linked to the public stage. Keep the original logo as a real image asset. No new decorative imagery is necessary.
+
+**Interaction:** recognizable large buttons; scenario tiles instead of a wall of checkboxes; keyboard navigation/optional command palette; explicit engine/cost selection; meaningful loading, disabled, empty, and error states. Preserve light/dark and density controls.
+
+**Motion:** 180–300ms focus/state transitions and a short causal sequence only when real work changes state. Respect reduced motion. No autoplayed “training,” ambient sound, unnecessary 3D, or animations that delay using the workbench.
+
+**Brand essence:** “See what changed. Prove what happened.” Precise, adaptive, accountable. Example copy: “Same evidence. Two possible worlds.” and “Proposed by the model. Confirmed by the runtime.”
+
+Alternative directions if preferred: **Prism Studio**, a pearl-white editorial lab with bolder typography and mint highlights; or **Orbital Cinema**, a darker presentation-first spatial experience with stronger motion. Causal Control Room is recommended because it balances futuristic identity with judge-readable evidence.
+
+## Implementation structure and boundaries
+
+Reuse the existing managed React/TypeScript/Express project at `/home/ubuntu/retrace`. Keep its server-only configuration, port, managed development service, and no-auto-publication setting.
+
+- `client/src/pages` and shared UI components: redesigned shell, real-state canvas, Twin-World Lab, compiler confirmation, triage evidence view, data filters, evaluation, and release board.
+- `shared/workbench.ts`: backward-compatible types plus bounded compiler, paired replay, and manifest contracts.
+- `server/agent`: canonical policy/evidence functions, intent draft adapter, paired simulator replay, semantic dataset profiles, and measured evaluation. Existing validator/executor authority is preserved.
+- `prompts`: versioned schemas separating intent drafts, recovery proposals, and triage proposals.
+- `scripts`, `tests`, `artifacts`, and `docs`: reproducible generation/replay/evaluation, regression tests, actual artifacts, provenance, and updated release instructions.
+
+First produce an early, viewable v0 shell and Recovery canvas so the visual direction can be corrected before the entire frontend is rebuilt. Then complete the agreed features. Preserve the previous checkpoint for rollback. Use existing tests, diagnostics and HTTP evidence, plus one read-only integration review for the new work. No browser acceptance is implied by the build request.
+
+## Still account-dependent
+
+Actual Adaptive Data processing, Visualize analysis, AutoScientist training, compact model execution, and genuine weight publication require account/platform access and real artifacts. No such operation is authorized by merely approving a visual direction. No social post, HackCulture final submission, or public deployment will be made without the appropriate user authorization.
+
+The proposed primary training target is the compact RETRACE model. KAVACH’s separate adapter/model remains a secondary training decision based on credit budget and measured utility; the event requires a final model on both hosts, not necessarily two unrelated checkpoints. Record exact model availability, license, base revision, dataset/run IDs, and processing counts before training. Preserve AI-assisted development and third-party provenance accurately.
+
+This plan is intended to improve competitiveness, not predict judges’ private preferences or guarantee a prize.
+
+## Supporting reviews
+
+The [verified rules](docs/HACKATHON_RULES_2026-12-01.md), [competition concept review](docs/COMPETITION_CONCEPT_REVIEW.md), and [evidence upgrade review](docs/EVIDENCE_UPGRADE_REVIEW.md) contain the underlying findings. Those reviews are planning inputs, not claims that their suggested features have been implemented.
+
+## References
+
+[1]: https://hackculture.io/hackathons/adaptive-intelligence-challenge "Adaptive Intelligence Challenge official theme, schedule, rules, and evaluation criteria"
+[2]: https://hackculture.io/blog/build-your-own-ai-model-adaptive-intelligence-challenge "HackCulture participant guidance: test the base model before training"
+[3]: https://docs.adaptionlabs.ai/autoscientist/supported-models/ "Adaption supported models and minimum training dataset requirements"
