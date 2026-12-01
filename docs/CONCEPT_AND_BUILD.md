@@ -1,4 +1,6 @@
-# RETRACE × KAVACH — concept and build report
+# RETRACE × KAVACH — implementation note
+
+For the final measured handoff, concept improvements, review remediation, and pending training work, see [BUILD_REPORT.md](BUILD_REPORT.md).
 
 ## What the approved build now demonstrates
 
@@ -33,7 +35,7 @@ pnpm exec tsx scripts/generate.ts --seed 20261201 --count 2000 --out-dir artifac
 pnpm exec tsx scripts/evaluate.ts --engine deterministic --out-dir artifacts/evaluation
 ```
 
-Use `--engine plain` or `--engine strong` only through the app’s on-demand evaluator after accepting runtime/account cost. The CLI smoke evaluator intentionally runs deterministic controls only and should not be used as a final independent result.
+Both the app and CLI support `plain` and `strong` with actual server-side hosted model inference; these modes may spend provider credits. The CLI defaults to deterministic control. Neither CLI nor app smoke results are a final independent benchmark. HTTP model work has the demo cost/concurrency limits documented in the README; direct CLI work does not share those in-memory HTTP limits.
 
 ## References
 

@@ -105,7 +105,7 @@ Sessions and their ledgers live in temporary server memory with caps and expiry.
 
 Pattern redaction can miss novel identifiers or over-redact evidence. Native-script free-text names are not comprehensively detected. Only synthetic input is appropriate. The policy registry is a deliberately narrow simulation, not a complete legal or banking rules engine. No browser-driven visual/responsive acceptance was requested or performed; validation used source inspection, diagnostics, automated checks, and HTTP.
 
-The source is being saved as a managed checkpoint during handoff. Publication is separate and has not been initiated.
+The implementation source was saved as managed checkpoint `9269340ab0dd6e541fbfdb55e63d01966e51b1a2`; final handoff documentation is saved in the following checkpoint. Publication is separate and has not been initiated.
 
 ## Sources
 

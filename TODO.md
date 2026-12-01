@@ -9,7 +9,7 @@ The confirmed blueprint is the implementation plan. Design follows the supplied 
 - [x] Original seeded dataset generation and JSONL exports keep scenario families in only one of train/validation/evaluation; private simulator state is excluded from prompt/completion rows. Document template-limited prototype diversity and that the final independent benchmark remains to be authored/frozen before tuning.
 - [x] Reproducible evaluation scores real model proposals and deterministic controls separately from validator-enforced execution. Report counts, invalid proposals, unsupported completion, revised-goal outcomes, triage errors and escalation without scripted baseline failures or invented trained-model metrics.
 - [x] Versioned agent prompts, automated tests, source documentation and verified Adaption Adaptive Data → Visualize → AutoScientist → checkpoint export → Hugging Face/Kaggle release workflow. Account-dependent training/release remain pending until actually completed.
-- [ ] Deliver functional Preview and saved source checkpoint, source archive and a finished concept-improvement/build report. Include a clear warning that server demo sessions are temporary and audit export is not production durability.
+- [x] Deliver functional Preview and saved source checkpoint, source archive and a finished concept-improvement/build report. Include a clear warning that server demo sessions are temporary and audit export is not production durability.
 
 ## Evidence and pending account work
 
