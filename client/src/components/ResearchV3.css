@@ -1,0 +1,242 @@
+.bounded-controller {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.bounded-controller h3 {
+  font-size: 16px;
+  margin: 7px 0 10px;
+  font-weight: 500;
+}
+.run-cap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.run-cap select {
+  width: 80px;
+  min-height: 44px;
+}
+.bounded-controller > .button-primary {
+  width: 100%;
+}
+.run-receipt {
+  margin-top: 16px;
+  padding: 14px;
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.run-receipt > strong {
+  display: block;
+  margin: 9px 0;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+.run-receipt p,
+.run-receipt small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.run-trace {
+  padding: 0;
+  margin-top: 12px;
+  list-style: none;
+}
+.run-trace li {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+.run-trace li span {
+  color: var(--muted);
+}
+.checkpoint-proof {
+  min-width: 0;
+  margin-top: 12px;
+}
+.checkpoint-proof summary {
+  font-family: var(--mono);
+  font-size: 10px;
+}
+.checkpoint-proof dl {
+  margin: 12px 0;
+}
+.checkpoint-proof dt {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.checkpoint-proof dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+  font-size: 10px;
+}
+.checkpoint-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.checkpoint-actions button {
+  min-height: 44px;
+}
+.stress-lab {
+  margin-top: 26px;
+}
+.stress-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 26px;
+}
+.stress-intro p {
+  max-width: 760px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.stress-intro .button-primary {
+  flex: 0 0 auto;
+}
+.stress-result {
+  margin-top: 24px;
+}
+.stress-result .metric-row {
+  margin: 18px 0;
+}
+.stress-manifest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.stress-manifest code {
+  min-width: 0;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.stress-manifest .text-button {
+  margin-left: auto;
+}
+.stress-cases {
+  margin-top: 20px;
+}
+.stress-case {
+  border-top: 1px solid var(--line);
+  padding: 15px 0;
+  min-width: 0;
+}
+.stress-case > summary {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  cursor: pointer;
+  list-style: none;
+  min-height: 44px;
+}
+.stress-case > summary::before {
+  content: "+";
+  flex: 0 0 12px;
+  color: var(--green);
+  font-family: var(--mono);
+}
+.stress-case[open] > summary::before {
+  content: "−";
+}
+.stress-case > summary > div {
+  flex: 1;
+  min-width: 0;
+}
+.stress-case summary strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+.stress-case summary code {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.stress-case p {
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.stress-case pre {
+  max-height: 340px;
+  margin-top: 12px;
+}
+.stress-case .status {
+  flex: 0 0 auto;
+}
+.research-note {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.research-note strong {
+  color: var(--foreground);
+  font-weight: 500;
+}
+@media (max-width: 760px) {
+  .stress-intro {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .stress-intro .button-primary {
+    width: 100%;
+  }
+  .stress-case > summary {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .stress-case > summary > div {
+    flex-basis: calc(100% - 30px);
+  }
+  .stress-case > summary > .status {
+    margin-left: 26px;
+  }
+  .stress-manifest .text-button {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bounded-controller *,
+  .stress-lab * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.approval-banner > .checkpoint-actions {
+  flex-basis: 100%;
+}
+.approval-banner > .checkpoint-proof {
+  flex: 0 0 100%;
+  width: 100%;
+}
+.decision-inspector > .bounded-controller {
+  grid-column: 1 / -1;
+}

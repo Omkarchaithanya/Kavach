@@ -5,12 +5,13 @@ import type { Engine, SimulatorConfig, TriageInput } from "@shared/workbench";
 import { RECOVERY_MODEL } from "../../prompts/recovery";
 import { KAVACH_MODEL } from "../../prompts/kavach";
 import {
-  approveRecovery,
+  decideRecovery,
   createRecovery,
   isExpired,
   proposeRecovery,
   publicState,
   reviseRecovery,
+  runRecovery,
   type RecoverySession,
 } from "./recovery";
 import { generateDataset, evaluate } from "./dataset";
@@ -21,6 +22,8 @@ import { runTwinWorld } from "./twinWorld";
 import { generateProfile } from "./datasetProfiles";
 import { challengeArtifact, challengeEvidence } from "./challenge";
 import { evaluateIntentControl } from "./intentEvaluation";
+import { hygieneEvidence } from "./hygieneEvidence";
+import { runStressLab } from "./stressLab";
 
 export const workbenchRouter = Router();
 
@@ -40,12 +43,10 @@ const reserveModel = (
     units
   );
   if (!release)
-    res
-      .status(429)
-      .json({
-        error:
-          "Demo model budget or concurrency exhausted; retry later or use deterministic mode.",
-      });
+    res.status(429).json({
+      error:
+        "Demo model budget or concurrency exhausted; retry later or use deterministic mode.",
+    });
   return release;
 };
 
@@ -121,6 +122,19 @@ workbenchRouter.post("/recovery/start", (req, res) => {
   return res.json({ state: publicState(session), token });
 });
 
+workbenchRouter.get("/recovery/state", (req, res) => {
+  const session = authenticated(req);
+  if (!session) return sendError(res, 401, "invalid or expired session token");
+  const parsed = z
+    .object({ sessionId: z.string() })
+    .strict()
+    .safeParse(req.query);
+  if (!parsed.success || !sameSession(session, parsed.data.sessionId))
+    return sendError(res, 403, "session scope mismatch");
+  res.setHeader("Cache-Control", "no-store");
+  return res.json(publicState(session));
+});
+
 workbenchRouter.post("/recovery/revise", (req, res) => {
   const session = authenticated(req);
   if (!session) return sendError(res, 401, "invalid or expired session token");
@@ -168,7 +182,12 @@ workbenchRouter.post("/recovery/step", async (req, res) => {
   if (!parsed.success || !sameSession(session, parsed.data.sessionId))
     return sendError(res, 403, "session scope mismatch");
   if (session.busy) return sendError(res, 409, "concurrent step rejected");
-  if (session.status !== "active") return sendError(res, 409, "session is blocked or terminal; resolve the pending human boundary first");
+  if (session.status !== "active")
+    return sendError(
+      res,
+      409,
+      "session is blocked or terminal; resolve the pending human boundary first"
+    );
   const release = reserveModel(req, res, parsed.data.engine);
   if (!release) return;
   try {
@@ -186,18 +205,118 @@ workbenchRouter.post("/recovery/step", async (req, res) => {
   }
 });
 
+workbenchRouter.post("/recovery/run", async (req, res) => {
+  req.setTimeout(450_000);
+  res.setTimeout(450_000);
+  const session = authenticated(req);
+  if (!session) return sendError(res, 401, "invalid or expired session token");
+  const parsed = z
+    .object({
+      sessionId: z.string(),
+      engine: engineSchema,
+      stateVersion: z.number().int().positive(),
+      maxSteps: z.number().int().min(1).max(6),
+    })
+    .strict()
+    .safeParse(req.body);
+  if (!parsed.success)
+    return sendError(
+      res,
+      400,
+      "run requires engine, current stateVersion and maxSteps from 1 to 6"
+    );
+  if (!sameSession(session, parsed.data.sessionId))
+    return sendError(res, 403, "session scope mismatch");
+  if (session.busy)
+    return sendError(res, 409, "concurrent run rejected; state is busy");
+  if (session.version !== parsed.data.stateVersion)
+    return sendError(
+      res,
+      409,
+      "stale state version; inspect current state before running"
+    );
+  if (session.status !== "active" || session.approvalBlocked)
+    return sendError(
+      res,
+      409,
+      "session is blocked or terminal; no hosted budget reserved"
+    );
+  // Reserve the full maximum before any inference; unused hourly units are not refunded.
+  const release = reserveModel(
+    req,
+    res,
+    parsed.data.engine,
+    parsed.data.maxSteps
+  );
+  if (!release) return;
+  try {
+    return res.json(
+      await runRecovery(
+        session,
+        parsed.data.engine,
+        parsed.data.stateVersion,
+        parsed.data.maxSteps
+      )
+    );
+  } catch (error) {
+    return sendError(
+      res,
+      500,
+      error instanceof Error ? error.message : "bounded run failed"
+    );
+  } finally {
+    release();
+  }
+});
+
 workbenchRouter.post("/recovery/approve", (req, res) => {
   const session = authenticated(req);
   if (!session) return sendError(res, 401, "invalid or expired session token");
   const parsed = z
     .object({ sessionId: z.string(), stateVersion: z.number().int().min(1) })
-    .strict()
+    .passthrough()
     .safeParse(req.body);
-  if (!parsed.success) return sendError(res, 400, "sessionId and current stateVersion are required");
+  if (!parsed.success)
+    return sendError(
+      res,
+      400,
+      "sessionId and current stateVersion are required"
+    );
   if (!sameSession(session, parsed.data.sessionId))
     return sendError(res, 403, "session scope mismatch");
+  if (session.busy)
+    return sendError(res, 409, "cannot decide while state is busy");
+  if (parsed.data.stateVersion !== session.version)
+    return sendError(
+      res,
+      409,
+      "stale state version; inspect the current checkpoint"
+    );
+  if (!session.approvalBlocked || !session.approvalCheckpoint)
+    return sendError(
+      res,
+      409,
+      "no current runtime-blocked approval checkpoint"
+    );
+  const proof = z
+    .object({
+      sessionId: z.string(),
+      stateVersion: z.number().int().positive(),
+      checkpointId: z.string().min(1).max(200),
+      scopeDigest: z.string().regex(/^[a-f0-9]{64}$/),
+      resumeNonce: z.string().min(1).max(200),
+      decision: z.enum(["approve", "reject"]),
+    })
+    .strict()
+    .safeParse(req.body);
+  if (!proof.success)
+    return sendError(
+      res,
+      400,
+      "exact checkpointId, scopeDigest, resumeNonce and explicit approve/reject decision are required"
+    );
   try {
-    approveRecovery(session, parsed.data.stateVersion);
+    decideRecovery(session, proof.data);
     return res.json(publicState(session));
   } catch (error) {
     return sendError(
@@ -218,6 +337,40 @@ workbenchRouter.get("/meta", (_req, res) =>
 workbenchRouter.get("/evaluation/intent-control", (_req, res) =>
   res.json(evaluateIntentControl())
 );
+
+const stressBudget = createModelBudget({
+  windowMs: 60_000,
+  perClientUnits: 6,
+  globalUnits: 20,
+  maxConcurrent: 1,
+});
+workbenchRouter.post("/evaluation/stress", async (req, res) => {
+  if (!z.object({}).strict().safeParse(req.body).success)
+    return sendError(
+      res,
+      400,
+      "the original stress suite accepts no model, custom fixture or training input"
+    );
+  const release = stressBudget.acquire(req.socket.remoteAddress ?? "unknown");
+  if (!release)
+    return sendError(
+      res,
+      429,
+      "stress suite CPU budget exhausted; retry later"
+    );
+  try {
+    res.setHeader("Cache-Control", "no-store");
+    return res.json(await runStressLab());
+  } catch (error) {
+    return sendError(
+      res,
+      500,
+      error instanceof Error ? error.message : "stress suite failed"
+    );
+  } finally {
+    release();
+  }
+});
 
 workbenchRouter.get("/challenge", async (_req, res) => {
   try {
@@ -243,6 +396,24 @@ const profileBudget = createModelBudget({
   perClientUnits: 12,
   globalUnits: 30,
   maxConcurrent: 1,
+});
+workbenchRouter.get("/dataset/hygiene", async (req, res) => {
+  const parsed = z
+    .object({ domain: z.enum(["retrace", "kavach"]) })
+    .strict()
+    .safeParse(req.query);
+  if (!parsed.success)
+    return sendError(res, 400, "invalid frozen hygiene domain");
+  try {
+    res.setHeader("Cache-Control", "no-store");
+    return res.json(await hygieneEvidence(parsed.data.domain));
+  } catch {
+    return sendError(
+      res,
+      503,
+      "frozen hygiene evidence is unavailable; no readiness is inferred"
+    );
+  }
 });
 workbenchRouter.get("/dataset/profile", (req, res) => {
   const parsed = z

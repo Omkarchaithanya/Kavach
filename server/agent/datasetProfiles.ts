@@ -38,7 +38,9 @@ import { deterministicIntentDraft } from "./intent";
 
 export type ProfileDomain = "retrace" | "kavach";
 
-const PROFILE_VERSION = "retrace-kavach-semantic-profiles-v1";
+// Frozen v1 artifacts remain untouched. New generation respects the hardened
+// terminal boundary: gold labels are proposals from active public stages only.
+const PROFILE_VERSION = "retrace-kavach-semantic-profiles-v2-active-stages";
 const FAMILY_COUNT = 20;
 const ROWS_PER_FAMILY = 100;
 const MAX_PROFILE_ROWS = FAMILY_COUNT * ROWS_PER_FAMILY;
@@ -312,6 +314,16 @@ const replayPublicStage = (
   for (let step = 0; step < 4; step += 1) {
     const proposal = deterministicProposal(session);
     const stateBefore = publicState(session);
+    // A stopped session has no executable next step. Capture the last active
+    // candidate rather than teaching KEEP/escalation replays after termination.
+    // Approval candidates are validated once by recoveryRow below, not approved.
+    if (
+      ["KEEP", "ASK_HUMAN", "REPORT_UNKNOWN"].includes(proposal.operation) ||
+      (session.approvalRequired &&
+        ["COMPENSATE", "CONTINUE"].includes(proposal.operation))
+    ) {
+      return { state: stateBefore, proposal, gate: false };
+    }
     const result = executeRecovery(
       session,
       proposal,
@@ -323,6 +335,7 @@ const replayPublicStage = (
     gate = gate || result.validatorReason.includes("approval required");
     if (
       step + 1 >= stageIndex ||
+      result.state.status === "complete" ||
       result.state.status === "human_review" ||
       result.state.status === "unknown"
     ) {

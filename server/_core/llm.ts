@@ -19,7 +19,12 @@ export type FileContent = {
   type: "file_url";
   file_url: {
     url: string;
-    mime_type?: "audio/mpeg" | "audio/wav" | "application/pdf" | "audio/mp4" | "video/mp4" ;
+    mime_type?:
+      | "audio/mpeg"
+      | "audio/wav"
+      | "application/pdf"
+      | "audio/mp4"
+      | "video/mp4";
   };
 };
 
@@ -72,6 +77,8 @@ export type InvokeParams = {
   thinking?: Record<string, unknown>;
   reasoning?: Record<string, unknown>;
   signal?: AbortSignal;
+  /** Override retry count for explicitly budgeted controllers; zero means one HTTP attempt. */
+  maxRetries?: number;
 };
 
 export type ToolCall = {
@@ -216,7 +223,8 @@ const normalizeToolChoice = (
 };
 
 const platformApiBase = () => {
-  if (!ENV.forgeApiUrl.trim()) throw new Error("MANUS_API_URL is not configured");
+  if (!ENV.forgeApiUrl.trim())
+    throw new Error("MANUS_API_URL is not configured");
   return ENV.forgeApiUrl.replace(/\/$/, "");
 };
 const resolveApiUrl = () => `${platformApiBase()}/v1/chat/completions`;
@@ -302,41 +310,49 @@ const computeBackoffDelay = (
 };
 
 const isTransientStatus = (status: number): boolean =>
-  status === 408 || status === 409 || status === 425 || status === 429 || status >= 500;
+  status === 408 ||
+  status === 409 ||
+  status === 425 ||
+  status === 429 ||
+  status >= 500;
 
 // Retries transient non-2xx responses and network errors with exponential backoff, then
 // returns the final Response so callers keep their existing error handling.
 const fetchWithBackoff = async (
   url: string,
-  init: FetchInit
+  init: FetchInit,
+  maxRetries = RETRY_MAX_RETRIES
 ): Promise<Response> => {
   let lastError: unknown;
 
-  for (let attempt = 0; attempt <= RETRY_MAX_RETRIES; attempt++) {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
       const response = await fetch(url, init);
-      if (response.ok || !isTransientStatus(response.status) || attempt === RETRY_MAX_RETRIES) {
+      if (
+        response.ok ||
+        !isTransientStatus(response.status) ||
+        attempt === maxRetries
+      ) {
         return response;
       }
 
-      const retryAfterMs = parseRetryAfter(
-        response.headers.get("retry-after")
-      );
+      const retryAfterMs = parseRetryAfter(response.headers.get("retry-after"));
       try {
         await response.body?.cancel();
       } catch {
         // Body already settled; nothing to clean up.
       }
       console.warn(
-        `LLM request retry ${attempt + 1}/${RETRY_MAX_RETRIES} after status ${response.status}`
+        `LLM request retry ${attempt + 1}/${maxRetries} after status ${response.status}`
       );
       await sleep(computeBackoffDelay(attempt, retryAfterMs));
     } catch (error) {
       lastError = error;
-      if (error instanceof DOMException && error.name === "AbortError") throw error;
-      if (attempt === RETRY_MAX_RETRIES) throw error;
+      if (error instanceof DOMException && error.name === "AbortError")
+        throw error;
+      if (attempt === maxRetries) throw error;
       console.warn(
-        `LLM request retry ${attempt + 1}/${RETRY_MAX_RETRIES} after network error`
+        `LLM request retry ${attempt + 1}/${maxRetries} after network error`
       );
       await sleep(computeBackoffDelay(attempt));
     }
@@ -367,8 +383,19 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
     maxCompletionTokens,
     max_completion_tokens,
     signal,
+    maxRetries,
   } = params;
 
+  if (
+    maxRetries !== undefined &&
+    (!Number.isInteger(maxRetries) ||
+      maxRetries < 0 ||
+      maxRetries > RETRY_MAX_RETRIES)
+  ) {
+    throw new Error(
+      `maxRetries must be an integer from 0 to ${RETRY_MAX_RETRIES}`
+    );
+  }
   const payload: Record<string, unknown> = {
     messages: messages.map(normalizeMessage),
   };
@@ -394,7 +421,8 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
     payload.max_tokens = resolvedMaxTokens;
   }
 
-  const resolvedMaxCompletionTokens = max_completion_tokens ?? maxCompletionTokens;
+  const resolvedMaxCompletionTokens =
+    max_completion_tokens ?? maxCompletionTokens;
   if (typeof resolvedMaxCompletionTokens === "number") {
     payload.max_completion_tokens = resolvedMaxCompletionTokens;
   }
@@ -417,15 +445,19 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
     payload.response_format = normalizedResponseFormat;
   }
 
-  const response = await fetchWithBackoff(resolveApiUrl(), {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      authorization: `Bearer ${ENV.forgeApiKey}`,
+  const response = await fetchWithBackoff(
+    resolveApiUrl(),
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${ENV.forgeApiKey}`,
+      },
+      body: JSON.stringify(payload),
+      signal,
     },
-    body: JSON.stringify(payload),
-    signal,
-  });
+    maxRetries
+  );
 
   if (!response.ok) {
     const errorText = await response.text();

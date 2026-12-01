@@ -1,0 +1,35 @@
+{
+  "schema": "retrace.data-hygiene-export-manifest.v1",
+  "domain": "retrace",
+  "auditFile": "retrace/audit.json",
+  "candidateFile": "retrace/train.candidate.jsonl",
+  "candidateRows": 961,
+  "candidateSha256": "2a54bd221ad2a3a36c743d647961bb21023e7a9a44da6d59b81026d57f3d614b",
+  "sourceDigests": {
+    "train": {
+      "sha256": "372d3e761da81fe7a4c2288179aa73d8b0cbbfbac4917d9668e237ad7b593004",
+      "bytes": 6028187,
+      "rows": 1200
+    },
+    "validation": {
+      "sha256": "782fc164f007541add26c61ca7ead5c41c5ad28f010d5665ea4ca5288d4d994d",
+      "bytes": 2054779,
+      "rows": 400
+    },
+    "evaluation": {
+      "sha256": "2cbc0e4008734c2c550668ff3eeb3f5c4b92d6d69a61ae9dfd604944de147d01",
+      "bytes": 2044324,
+      "rows": 400
+    },
+    "all": {
+      "sha256": "31cebfb4052fb26deab257839739ac85dceed2fe976d5ef5a9c89cb108a567ab",
+      "bytes": 10127290,
+      "rows": 2000
+    }
+  },
+  "exportStatus": "review_required",
+  "trainingReadiness": "not_training_ready",
+  "effectiveRowsAfterAdaptiveData": null,
+  "humanSemanticLabelReview": "pending",
+  "note": "Review-only candidate derived from ORIGINAL TRAIN rows; validation/evaluation source bytes are frozen and untouched."
+}

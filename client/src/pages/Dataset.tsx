@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { DatasetProfileResult, DatasetProfileRow } from "@shared/dataset";
 import type { DatasetRow } from "@shared/workbench";
+import DataHygienePanel from "@/components/DataHygienePanel";
 import { api, download, jsonl } from "@/lib/workbench";
 import "@/components/DatasetLab.css";
 
@@ -231,7 +232,9 @@ export default function Dataset() {
     void exportText(
       `${domain}-${split}-sft.jsonl`,
       content,
-      `${split} prompt/completion SFT`,
+      split === "train"
+        ? "Original train audit export"
+        : `${split} held-out audit export`,
       "application/x-ndjson"
     );
   }
@@ -420,7 +423,7 @@ export default function Dataset() {
             <MetricCard
               label="Train"
               value={formatNumber(profile.manifest.counts.train)}
-              note="only split sent to Adaptive Data"
+              note="original train source · audit only"
             />
             <MetricCard
               label="Held out"
@@ -524,14 +527,14 @@ export default function Dataset() {
               </div>
               <div className="dataset-lab__card-body dataset-lab__handoff-copy">
                 <p>
-                  Only <b>train</b> is eligible to be sent to Adaptive Data.
+                  The original <b>train</b> split remains an audit export.
                   Validation and evaluation stay sealed as held-out review
-                  material and are never used for training.
+                  material; this page does not produce a training import.
                 </p>
                 <p>
-                  These counts are not effective minimums. Effective rows remain{" "}
-                  <b>unknown until processed</b>; this page does not connect an
-                  account or launch paid processing.
+                  Hygiene candidates are separate review-required artifacts.
+                  Effective rows remain <b>unknown until processed</b>; this
+                  page does not connect an account or launch paid processing.
                 </p>
                 <div className="dataset-lab__warning">
                   <ShieldCheck size={16} aria-hidden="true" />
@@ -607,10 +610,11 @@ export default function Dataset() {
                 </button>
               </div>
               <div>
-                <b>Prompt / completion SFT</b>
+                <b>Original train audit export</b>
                 <span>
-                  One exact split at a time. File digest is computed from the
-                  downloaded bytes with SHA-256.
+                  Original train is preserved for audit only, not as an import.
+                  Validation and evaluation remain available as held-out audit
+                  exports. File digest is computed from the downloaded bytes.
                 </span>
                 <div className="dataset-lab__button-row">
                   {SPLITS.map(split => (
@@ -620,7 +624,7 @@ export default function Dataset() {
                       onClick={() => exportSft(split)}
                       disabled={Boolean(exporting)}
                     >
-                      {split}.jsonl{" "}
+                      {split}.jsonl · {split === "train" ? "audit" : "held out"}{" "}
                       <ArrowDownToLine size={13} aria-hidden="true" />
                     </button>
                   ))}
@@ -645,6 +649,8 @@ export default function Dataset() {
               </div>
             )}
           </section>
+
+          <DataHygienePanel domain={domain} />
 
           <section
             className="dataset-lab__card dataset-lab__manifest-card"

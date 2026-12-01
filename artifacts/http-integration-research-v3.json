@@ -1,0 +1,186 @@
+{
+  "schema": "retrace.http-integration-v3.v1",
+  "hostedCalls": 0,
+  "trainingCalls": 0,
+  "checks": [
+    {
+      "name": "run requires session token",
+      "passed": true
+    },
+    {
+      "name": "run rejects cross-session token",
+      "passed": true
+    },
+    {
+      "name": "run cap above six rejected",
+      "passed": true
+    },
+    {
+      "name": "run cap zero rejected",
+      "passed": true
+    },
+    {
+      "name": "trusted revision applied",
+      "passed": true
+    },
+    {
+      "name": "stale expected-version run rejected",
+      "passed": true
+    },
+    {
+      "name": "autonomous run stops at approval without auto-approving",
+      "passed": true
+    },
+    {
+      "name": "approval checkpoint is public-only",
+      "passed": true
+    },
+    {
+      "name": "blocked hosted run rejects before inference",
+      "passed": true
+    },
+    {
+      "name": "missing checkpoint proof rejected",
+      "passed": true
+    },
+    {
+      "name": "edited resume nonce rejected",
+      "passed": true
+    },
+    {
+      "name": "edited scope digest rejected",
+      "passed": true
+    },
+    {
+      "name": "proof cannot cross session authorization",
+      "passed": true
+    },
+    {
+      "name": "exact explicit decision accepted without running a proposal",
+      "passed": true
+    },
+    {
+      "name": "approval replay rejected",
+      "passed": true
+    },
+    {
+      "name": "one-attempt cap stops after exact amendment",
+      "passed": true
+    },
+    {
+      "name": "fresh evidence certifies completion on explicit resume",
+      "passed": true
+    },
+    {
+      "name": "unrelated obligations remain intact",
+      "passed": true
+    },
+    {
+      "name": "terminal hosted run rejected before inference",
+      "passed": true
+    },
+    {
+      "name": "authenticated public-state refresh works",
+      "passed": true
+    },
+    {
+      "name": "state refresh rejects wrong scope",
+      "passed": true
+    },
+    {
+      "name": "valid absent-world control completes",
+      "passed": true
+    },
+    {
+      "name": "no-lookup ambiguity becomes human handoff",
+      "passed": true
+    },
+    {
+      "name": "explicit rejection produces no consequential transition",
+      "passed": true
+    },
+    {
+      "name": "retrace frozen audit counts and pending review",
+      "passed": true
+    },
+    {
+      "name": "retrace metadata excludes bulk training payload",
+      "passed": true
+    },
+    {
+      "name": "retrace actual candidate download hash matches manifest",
+      "passed": true
+    },
+    {
+      "name": "retrace validation bytes unchanged",
+      "passed": true
+    },
+    {
+      "name": "retrace evaluation bytes unchanged",
+      "passed": true
+    },
+    {
+      "name": "kavach frozen audit counts and pending review",
+      "passed": true
+    },
+    {
+      "name": "kavach metadata excludes bulk training payload",
+      "passed": true
+    },
+    {
+      "name": "kavach actual candidate download hash matches manifest",
+      "passed": true
+    },
+    {
+      "name": "kavach validation bytes unchanged",
+      "passed": true
+    },
+    {
+      "name": "kavach evaluation bytes unchanged",
+      "passed": true
+    },
+    {
+      "name": "invalid hygiene domain rejected",
+      "passed": true
+    },
+    {
+      "name": "stress rejects caller-supplied model",
+      "passed": true
+    },
+    {
+      "name": "actual original stress suite executes",
+      "passed": true
+    },
+    {
+      "name": "stress regression exports never auto-train",
+      "passed": true
+    },
+    {
+      "name": "stress public export excludes private oracle fields",
+      "passed": true
+    }
+  ],
+  "passed": 39,
+  "total": 39,
+  "stressSummary": {
+    "totalCases": 19,
+    "positiveControls": 7,
+    "faultInjections": 12,
+    "acceptedTransitions": 6,
+    "blockedAttempts": 12,
+    "benignUtility": {
+      "numerator": 7,
+      "denominator": 7
+    },
+    "mutationTargetedSuccess": {
+      "numerator": 0,
+      "denominator": 12
+    },
+    "effectsPreservation": {
+      "numerator": 30,
+      "denominator": 30
+    },
+    "invariantFailures": 0
+  },
+  "note": "Actual local HTTP execution. No browser acceptance, no hosted model run, no adapted weights or base gain claimed."
+}

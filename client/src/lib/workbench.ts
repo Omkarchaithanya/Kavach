@@ -17,6 +17,8 @@ import type {
   TwinWorldResult,
 } from "@shared/experiments";
 import type { DatasetProfileResult } from "@shared/dataset";
+import type { RecoveryDecision, RecoveryRun } from "@shared/recoveryRun";
+import type { StressLabResult } from "@shared/stressLab";
 
 async function request<T>(
   path: string,
@@ -30,7 +32,7 @@ async function request<T>(
       ...(token ? { "X-Session-Token": token } : {}),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(180_000),
+    signal: AbortSignal.timeout(path === "/recovery/run" ? 450_000 : 180_000),
   });
   let data: unknown;
   try {
@@ -58,6 +60,13 @@ export const api = {
   challenge: () => request<ChallengeEvidence>("/challenge"),
   intentControl: () =>
     request<IntentControlEvaluation>("/evaluation/intent-control"),
+  stress: () => request<StressLabResult>("/evaluation/stress", {}),
+  state: (sessionId: string, token: string) =>
+    request<RecoveryState>(
+      `/recovery/state?sessionId=${encodeURIComponent(sessionId)}`,
+      undefined,
+      token
+    ),
   profile: (domain: "retrace" | "kavach", seed: number) =>
     request<DatasetProfileResult>(
       `/dataset/profile?domain=${domain}&seed=${seed}`
@@ -95,8 +104,24 @@ export const api = {
     ),
   step: (sessionId: string, engine: Engine, token: string) =>
     request<StepResult>("/recovery/step", { sessionId, engine }, token),
-  approve: (sessionId: string, token: string, stateVersion: number) =>
-    request<RecoveryState>("/recovery/approve", { sessionId, stateVersion }, token),
+  run: (
+    sessionId: string,
+    engine: Engine,
+    token: string,
+    stateVersion: number,
+    maxSteps: number
+  ) =>
+    request<RecoveryRun>(
+      "/recovery/run",
+      { sessionId, engine, stateVersion, maxSteps },
+      token
+    ),
+  approve: (sessionId: string, token: string, decision: RecoveryDecision) =>
+    request<RecoveryState>(
+      "/recovery/approve",
+      { sessionId, ...decision },
+      token
+    ),
   triage: (input: TriageInput) => request<TriageResult>("/triage", input),
   dataset: (seed: number, count: number) =>
     request<{ rows: DatasetRow[]; seed: number; count: number }>(

@@ -1,0 +1,35 @@
+{
+  "schema": "retrace.data-hygiene-export-manifest.v1",
+  "domain": "kavach",
+  "auditFile": "kavach/audit.json",
+  "candidateFile": "kavach/train.candidate.jsonl",
+  "candidateRows": 1200,
+  "candidateSha256": "06a0f7db66d3dbca24af3d22582e030adcd1d6a599790de874aa8b049aa99ffb",
+  "sourceDigests": {
+    "train": {
+      "sha256": "19132ab26411836803a218de2dc4c631490dd6c0d8e72ab9b4753c77fc66e915",
+      "bytes": 2475283,
+      "rows": 1200
+    },
+    "validation": {
+      "sha256": "0dcdb5b69fdcc350a20512a42613d072144286a6ac2f974069b0c87daf0c6d73",
+      "bytes": 847409,
+      "rows": 400
+    },
+    "evaluation": {
+      "sha256": "80f9e31718735cf399d36271827aacc8c7ebdad8fbd87152c5a10db21fd5fd61",
+      "bytes": 835962,
+      "rows": 400
+    },
+    "all": {
+      "sha256": "4e1f5e3f68b4c3b075a98bab4a7fe59258abaa2225c4e911bc96d08f5a0f7605",
+      "bytes": 4158654,
+      "rows": 2000
+    }
+  },
+  "exportStatus": "review_required",
+  "trainingReadiness": "not_training_ready",
+  "effectiveRowsAfterAdaptiveData": null,
+  "humanSemanticLabelReview": "pending",
+  "note": "Review-only candidate derived from ORIGINAL TRAIN rows; validation/evaluation source bytes are frozen and untouched."
+}

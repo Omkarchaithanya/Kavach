@@ -34,6 +34,8 @@ import { isApprovalBlocked } from "@/lib/recoveryPresentation";
 import { IntentCompiler } from "@/components/IntentCompiler";
 import { TwinWorld } from "@/components/TwinWorld";
 import { recoveryEvidencePacket } from "@shared/evidence";
+import type { RecoveryRun } from "@shared/recoveryRun";
+import { BoundedRecovery } from "@/components/BoundedRecovery";
 
 const initialConfig: SimulatorConfig = {
   committed: true,
@@ -89,6 +91,7 @@ export default function Recovery() {
   const [token, setToken] = useState("");
   const [desks, setDesks] = useState(10);
   const [results, setResults] = useState<StepResult[]>([]);
+  const [lastRun, setLastRun] = useState<RecoveryRun | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const last = results.at(-1);
@@ -115,6 +118,7 @@ export default function Recovery() {
       setState(result.state);
       setToken(result.token);
       setResults([]);
+      setLastRun(null);
     });
   }
   function step() {
@@ -131,10 +135,34 @@ export default function Recovery() {
       setState(await api.revise(state.sessionId, desks, token));
     });
   }
-  function approve() {
+  function decide(decision: "approve" | "reject") {
+    if (!state?.approvalCheckpoint) return;
+    const checkpoint = state.approvalCheckpoint;
+    void perform(decision, async () => {
+      setState(
+        await api.approve(state.sessionId, token, {
+          stateVersion: state.version,
+          checkpointId: checkpoint.checkpointId,
+          scopeDigest: checkpoint.scopeDigest,
+          resumeNonce: checkpoint.resumeNonce,
+          decision,
+        })
+      );
+    });
+  }
+  function runToBoundary(cap: number) {
     if (!state) return;
-    void perform("approve", async () => {
-      setState(await api.approve(state.sessionId, token, state.version));
+    void perform("run", async () => {
+      const run = await api.run(
+        state.sessionId,
+        engine,
+        token,
+        state.version,
+        cap
+      );
+      setState(run.finalState);
+      setLastRun(run);
+      setResults(previous => [...previous, ...run.steps]);
     });
   }
 
@@ -377,6 +405,19 @@ export default function Recovery() {
               ? "Recovery certified"
               : "Run next step"}
           </Action>
+          {state && (
+            <button
+              className="text-button"
+              disabled={!!busy}
+              onClick={() =>
+                void perform("refresh", async () =>
+                  setState(await api.state(state.sessionId, token))
+                )
+              }
+            >
+              Refresh public state
+            </button>
+          )}
           <p className="next-step-hint" role="status" aria-live="polite">
             {!state
               ? "Create a session, apply your revision, then run one step."
@@ -396,20 +437,45 @@ export default function Recovery() {
               <div>
                 <strong>Human approval required</strong>
                 <p>
-                  {state?.pendingApproval?.operation} · {state?.pendingApproval?.targetEffectId}
-                  {" · quantity "}{state?.pendingApproval?.quantity}{" · blocked v"}{state?.version}.
-                  {" "}Approval covers this simulated transition for the next attempt only.
-                  The model cannot approve itself; revisions invalidate approval.
+                  {state?.pendingApproval?.operation} ·{" "}
+                  {state?.pendingApproval?.targetEffectId}
+                  {" · quantity "}
+                  {state?.pendingApproval?.quantity}
+                  {" · blocked v"}
+                  {state?.version}. Approval covers this simulated transition
+                  for the next attempt only. The model cannot approve itself;
+                  revisions invalidate approval.
                 </p>
               </div>
-              <Action
-                secondary
-                busy={busy === "approve"}
-                disabled={!!busy}
-                onClick={approve}
-              >
-                Approve simulation
-              </Action>
+              <div className="checkpoint-actions">
+                <Action
+                  secondary
+                  busy={busy === "approve"}
+                  disabled={!!busy || !state?.approvalCheckpoint}
+                  onClick={() => decide("approve")}
+                >
+                  Approve exact step
+                </Action>
+                <Action
+                  secondary
+                  busy={busy === "reject"}
+                  disabled={!!busy || !state?.approvalCheckpoint}
+                  onClick={() => decide("reject")}
+                >
+                  Reject & hand off
+                </Action>
+              </div>
+              {state?.approvalCheckpoint && (
+                <details className="checkpoint-proof">
+                  <summary>Inspect the one-use approval checkpoint</summary>
+                  <pre>{pretty(state.approvalCheckpoint)}</pre>
+                  <p>
+                    Bound to this session, public intent, exact scope and
+                    blocked version. In-memory control state—not a durable
+                    database or portable restore token.
+                  </p>
+                </details>
+              )}
             </div>
           )}
           {state?.status === "human_review" && !approvalBlocked && (
@@ -421,6 +487,14 @@ export default function Recovery() {
               </p>
             </div>
           )}
+          <BoundedRecovery
+            state={state}
+            engine={engine}
+            busy={busy === "run"}
+            disabled={!!busy || !!terminal || approvalBlocked}
+            run={lastRun}
+            onRun={runToBoundary}
+          />
           {last ? (
             <div className="proposal-inspector">
               <div className="dispatch-title">

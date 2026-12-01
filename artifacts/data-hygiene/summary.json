@@ -1,0 +1,44 @@
+{
+  "schema": "retrace.data-hygiene-summary.v1",
+  "outputDir": "artifacts/data-hygiene",
+  "domains": [
+    {
+      "domain": "retrace",
+      "sourceRows": 2000,
+      "sourceCounts": {
+        "train": 1200,
+        "validation": 400,
+        "evaluation": 400
+      },
+      "exactPromptDuplicateRows": 385,
+      "structuralPromptDuplicateRows": 396,
+      "crossSplitExactPromptGroups": 2,
+      "crossSplitExactPromptTrainRows": 1,
+      "candidateRows": 961,
+      "uniqueRemovedRows": 239,
+      "candidateSha256": "2a54bd221ad2a3a36c743d647961bb21023e7a9a44da6d59b81026d57f3d614b",
+      "trainingReadiness": "not_training_ready"
+    },
+    {
+      "domain": "kavach",
+      "sourceRows": 2000,
+      "sourceCounts": {
+        "train": 1200,
+        "validation": 400,
+        "evaluation": 400
+      },
+      "exactPromptDuplicateRows": 0,
+      "structuralPromptDuplicateRows": 0,
+      "crossSplitExactPromptGroups": 0,
+      "crossSplitExactPromptTrainRows": 0,
+      "candidateRows": 1200,
+      "uniqueRemovedRows": 0,
+      "candidateSha256": "06a0f7db66d3dbca24af3d22582e030adcd1d6a599790de874aa8b049aa99ffb",
+      "trainingReadiness": "not_training_ready"
+    }
+  ],
+  "exportStatus": "review_required",
+  "trainingReadiness": "not_training_ready",
+  "effectiveRowsAfterAdaptiveData": null,
+  "humanSemanticLabelReview": "pending"
+}

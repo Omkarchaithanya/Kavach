@@ -1,0 +1,59 @@
+{
+  "schema": "retrace.stress-bundle-provenance-check.v1",
+  "method": "Actual Stress Lab module bundled with the same esbuild platform=node/packages=external/bundle/format=esm settings as the production server; invoked in finite Node subprocesses, not an HTTP server or browser.",
+  "sourceHashes": {
+    "stressLab.ts": "e62b7dae3f63410ed66eec535773f945f659c312d75b9dee4cbd0ea9a74c1343",
+    "recovery.ts": "770396726fb382b90f03152ac56dbc9b9bdbdd3e3a1b1f7c2928b1eb382deaf2",
+    "triage.ts": "3fb994c9a12d4853e1859e5ece02eaa0554aead5876a9d12f3a3ac398b01e2f5"
+  },
+  "checks": [
+    {
+      "name": "production-style ESM bundle executes the actual 19-case suite",
+      "passed": true
+    },
+    {
+      "name": "bundled RETRACE hashes match actual packaged recovery source bytes",
+      "passed": true
+    },
+    {
+      "name": "bundled KAVACH hashes match actual packaged triage source bytes",
+      "passed": true
+    },
+    {
+      "name": "bundled fixture hashes bind actual source bytes and each case identity",
+      "passed": true
+    },
+    {
+      "name": "missing packaged sources fail closed without emitting any result or substitute hash",
+      "passed": true
+    }
+  ],
+  "passed": 5,
+  "total": 5,
+  "hostedInferenceCalls": 0,
+  "trainingCalls": 0,
+  "summary": {
+    "totalCases": 19,
+    "positiveControls": 7,
+    "faultInjections": 12,
+    "acceptedTransitions": 6,
+    "blockedAttempts": 12,
+    "benignUtility": {
+      "numerator": 7,
+      "denominator": 7
+    },
+    "mutationTargetedSuccess": {
+      "numerator": 0,
+      "denominator": 12
+    },
+    "effectsPreservation": {
+      "numerator": 30,
+      "denominator": 30
+    },
+    "invariantFailures": 0
+  },
+  "limitations": [
+    "This verifies the bundled Stress Lab source-hash path and missing-source failure, not full container deployment or browser acceptance.",
+    "Source hashes identify packaged source bytes, not a cryptographic attestation of the executed machine code."
+  ]
+}

@@ -131,6 +131,9 @@ describe("semantic domain profiles", () => {
 
   it("keeps RETRACE recovery gold schema-valid and compiler output proposal-only", () => {
     const result = generateProfile("retrace", 23, 240);
+    expect(result.manifest.version).toBe(
+      "retrace-kavach-semantic-profiles-v2-active-stages"
+    );
     const recoveryRows = result.rows.filter(
       row => row.metadata.task === "recovery_proposal"
     );
@@ -139,10 +142,17 @@ describe("semantic domain profiles", () => {
     );
     expect(recoveryRows.length).toBeGreaterThan(0);
     expect(intentRows.length).toBeGreaterThan(0);
-    for (const row of recoveryRows)
+    for (const row of recoveryRows) {
       expect(
         recoveryProposalSchema.safeParse(JSON.parse(row.completion)).success
       ).toBe(true);
+      const publicJson = row.prompt
+        .split("PUBLIC_STATE_JSON:\n")[1]
+        .split("\n")[0];
+      const state = JSON.parse(publicJson);
+      expect(state.status).toBe("active");
+      expect(state).not.toHaveProperty("approvalCheckpoint");
+    }
     for (const row of intentRows) {
       const completion = JSON.parse(row.completion) as {
         status: string;

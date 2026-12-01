@@ -16,6 +16,7 @@ import {
 } from "@/components/WorkbenchUI";
 import "@/components/ChallengeEvidence.css";
 import { IntentEvaluation } from "@/components/IntentEvaluation";
+import { StressLab } from "@/components/StressLab";
 
 function ChallengeComparison({
   evidence,
@@ -283,6 +284,7 @@ export default function Evaluation() {
         </Panel>
       )}
       <IntentEvaluation />
+      <StressLab />
       <ChallengeComparison
         evidence={challenge}
         loading={challengeLoading}
