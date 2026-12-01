@@ -1,6 +1,6 @@
 # RETRACE × KAVACH v2 — proposed competition upgrade
 
-**Status: awaiting visual-direction approval.** The current working application remains intact. This plan replaces the previous Telex aesthetic, not the validated safety contracts. No v2 implementation or model training is claimed yet.
+**Status: Causal Control Room approved; early shell and Recovery canvas implemented for Preview feedback.** The current working application remains intact. This plan replaces the previous Telex aesthetic, not the validated safety contracts. Full v2 features and model training are not yet claimed.
 
 ## Competition thesis
 
@@ -77,6 +77,8 @@ Reuse the existing managed React/TypeScript/Express project at `/home/ubuntu/ret
 - `scripts`, `tests`, `artifacts`, and `docs`: reproducible generation/replay/evaluation, regression tests, actual artifacts, provenance, and updated release instructions.
 
 First produce an early, viewable v0 shell and Recovery canvas so the visual direction can be corrected before the entire frontend is rebuilt. Then complete the agreed features. Preserve the previous checkpoint for rollback. Use existing tests, diagnostics and HTTP evidence, plus one read-only integration review for the new work. No browser acceptance is implied by the build request.
+
+The early increment now includes the compact shell, scenario tiles, human revision strip, actual-state effect/evidence canvas, historical proposal track, decision inspector, measured metrics, and expandable/exportable ledger. Approval affordances distinguish resumable runtime approval from terminal escalation. TypeScript and production build pass; 36 tests pass across six files; deterministic HTTP integration passes 7/7 in `artifacts/http-integration-control-room-v0.json`. A read-only integration review found no confirmed material regressions by source inspection; no browser visual acceptance was performed. Other page compositions and substantive v2 APIs remain pending. The existing large frontend bundle warning remains for later code-splitting.
 
 ## Still account-dependent
 

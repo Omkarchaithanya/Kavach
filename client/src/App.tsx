@@ -6,5 +6,5 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 export default function App() {
-  return <ErrorBoundary><ThemeProvider defaultTheme="light" switchable><TooltipProvider><Toaster /><Switch><Route path="/" component={Home} /><Route path="/triage" component={Home} /><Route path="/dataset" component={Home} /><Route path="/evaluation" component={Home} /><Route path="/release" component={Home} /><Route path="/404" component={NotFound} /><Route component={NotFound} /></Switch></TooltipProvider></ThemeProvider></ErrorBoundary>;
+  return <ErrorBoundary><ThemeProvider defaultTheme="dark" switchable><TooltipProvider><Toaster /><Switch><Route path="/" component={Home} /><Route path="/triage" component={Home} /><Route path="/dataset" component={Home} /><Route path="/evaluation" component={Home} /><Route path="/release" component={Home} /><Route path="/404" component={NotFound} /><Route component={NotFound} /></Switch></TooltipProvider></ThemeProvider></ErrorBoundary>;
 }

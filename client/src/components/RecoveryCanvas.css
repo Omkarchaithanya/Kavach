@@ -1,0 +1,388 @@
+.recovery-canvas {
+  min-width: 0;
+  padding: 24px;
+  container-type: inline-size;
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--line) 0.7px, transparent 0.7px);
+  background-size: 18px 18px;
+}
+.recovery-canvas p,
+.recovery-canvas code {
+  overflow-wrap: anywhere;
+}
+.recovery-canvas .eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+.recovery-canvas__intent {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--background);
+}
+.recovery-canvas__intent > div {
+  min-width: 0;
+}
+.recovery-canvas__intent > svg {
+  color: var(--green);
+  flex-shrink: 0;
+}
+.recovery-canvas__intent strong {
+  display: block;
+  margin-top: 5px;
+  font-size: 32px;
+  line-height: 1.15;
+  letter-spacing: -0.055em;
+  font-weight: 500;
+}
+.recovery-canvas__intent strong span {
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+}
+.recovery-canvas__active-intent strong {
+  color: var(--green);
+}
+.recovery-canvas__intent-preserved {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+.recovery-canvas__intent-preserved svg {
+  color: var(--green);
+  flex-shrink: 0;
+}
+.recovery-canvas__map-caption {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 22px 0 12px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+.recovery-canvas__map-caption > span:first-child {
+  color: var(--foreground);
+}
+.recovery-canvas__effects {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 10px;
+}
+.recovery-canvas__effect {
+  min-width: 0;
+  background: var(--paper);
+  color: var(--foreground);
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  text-align: left;
+  transition:
+    border-color 200ms,
+    background 200ms;
+}
+.recovery-canvas__effect:hover {
+  background: var(--surface);
+}
+.recovery-canvas__effect.is-selected {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+.recovery-canvas__node-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.recovery-canvas__node-title svg {
+  flex-shrink: 0;
+  color: var(--green);
+}
+.recovery-canvas__quantity {
+  display: block;
+  font-family: var(--mono);
+  font-size: clamp(28px, 3.5vw, 44px);
+  font-weight: 400;
+  letter-spacing: -0.07em;
+  margin: 22px 0 4px;
+  line-height: 1.15;
+}
+.recovery-canvas__quantity > span {
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.recovery-canvas__quantity-label {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+.recovery-canvas__node-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.recovery-canvas__node-status > span:last-child {
+  font-size: 10px;
+  color: var(--muted);
+}
+.recovery-canvas__node-status .status {
+  font-size: 9px;
+}
+.recovery-canvas__evidence {
+  background: var(--paper);
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.recovery-canvas__evidence-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.recovery-canvas__evidence-heading > svg {
+  color: var(--green);
+}
+.recovery-canvas__evidence-heading h3 {
+  font-size: 14px;
+  font-weight: 500;
+}
+.recovery-canvas__evidence-heading > code {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 10px;
+}
+.recovery-canvas__uncertainty {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+.recovery-canvas__stamp {
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--surface);
+}
+.recovery-canvas__stamp > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.recovery-canvas__stamp code {
+  font-size: 11px;
+  color: var(--green);
+}
+.recovery-canvas__stamp .status {
+  font-size: 9px;
+}
+.recovery-canvas__stamp p {
+  margin: 9px 0;
+  font-size: 13px;
+  color: var(--foreground);
+  line-height: 1.7;
+}
+.recovery-canvas__stamp small {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.recovery-canvas__no-evidence {
+  font-size: 12px;
+  color: var(--muted);
+}
+.recovery-canvas__previous-evidence {
+  margin-top: 12px;
+  padding-top: 10px;
+}
+.recovery-canvas__previous-evidence summary {
+  font-size: 11px;
+}
+.recovery-canvas__previous-evidence article {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.recovery-canvas__previous-evidence code {
+  font-size: 10px;
+  color: var(--green);
+}
+.recovery-canvas__previous-evidence p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.recovery-canvas__track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 0 10px;
+}
+.recovery-canvas__track > div {
+  flex: 1;
+  min-width: 0;
+}
+.recovery-canvas__track > svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.recovery-canvas__track strong {
+  display: block;
+  font-size: 13px;
+  margin-top: 8px;
+  text-transform: capitalize;
+  overflow-wrap: anywhere;
+}
+.recovery-canvas__track .status {
+  margin-top: 8px;
+  font-size: 9px;
+}
+.recovery-canvas__track-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.recovery-canvas__track-empty svg {
+  flex-shrink: 0;
+}
+.recovery-canvas__history-note {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.recovery-canvas__scope {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-top: 18px;
+}
+.recovery-canvas--empty {
+  min-height: 430px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 44px 24px;
+}
+.recovery-canvas__empty-orbit {
+  display: grid;
+  place-items: center;
+  width: 100px;
+  height: 100px;
+  border: 1px solid var(--line);
+  outline: 1px solid var(--line);
+  outline-offset: 12px;
+  border-radius: 50%;
+  color: var(--green);
+  background: var(--background);
+  margin-bottom: 34px;
+}
+.recovery-canvas--empty > .eyebrow {
+  color: var(--green);
+}
+.recovery-canvas--empty h2 {
+  font-size: clamp(25px, 3vw, 36px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+  margin: 14px 0;
+}
+.recovery-canvas--empty p {
+  max-width: 400px;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.recovery-canvas__empty-rule {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(280px, 100%);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  margin-top: 26px;
+}
+.recovery-canvas__empty-rule > span {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+@container (max-width: 500px) {
+  .recovery-canvas__intent {
+    gap: 14px;
+    padding: 16px;
+  }
+  .recovery-canvas__intent-preserved {
+    flex-basis: 100%;
+    margin-left: 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .recovery-canvas__effects {
+    grid-template-columns: 1fr 1fr;
+  }
+  .recovery-canvas__effect.is-desk {
+    grid-column: 1 / -1;
+  }
+  .recovery-canvas__effect.is-desk .recovery-canvas__quantity {
+    margin-top: 14px;
+  }
+  .recovery-canvas__evidence-heading > code {
+    margin-left: 0;
+  }
+  .recovery-canvas__track {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .recovery-canvas__track > svg {
+    transform: rotate(90deg);
+    align-self: flex-start;
+    margin-left: 12px;
+  }
+  .recovery-canvas__track > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .recovery-canvas__track strong,
+  .recovery-canvas__track .status {
+    margin-top: 0;
+  }
+}
+@media (max-width: 700px) {
+  .recovery-canvas {
+    padding: 18px;
+  }
+  .recovery-canvas--empty {
+    min-height: 390px;
+    padding: 38px 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recovery-canvas__effect {
+    transition: none;
+  }
+}

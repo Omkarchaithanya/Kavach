@@ -1,25 +1,38 @@
-# RETRACE × KAVACH brand specification
+# RETRACE × KAVACH — Causal Control Room
 
-## Direction
+## Approved direction
 
-A retro Telex dispatch workbench: warm-paper operational briefs, an institutional ink-blue sidebar, signal-green verified evidence, compact monospaced identifiers, and restrained motion. The approved blueprint and TODO record the design choices. This is a greenfield research tool, not a reproduction of a third-party brand.
+Redesign · Overhaul, approved by the user on 1 December 2026. A precise research control room, not a cinematic landing page or generic neon dashboard. The original working routes, API authority boundaries, image logo, exports, warnings and preferences survive.
+
+Design read: operational evidence canvas for hackathon judges and agent builders; laptop-first, mobile-usable; variance 7, motion 4, information density 7, asset dependence 2, brand fidelity 6. Concentrate spatial expression in the Recovery canvas and keep navigation/controls stable. The first increment covers the shell and Recovery; other page compositions remain pending.
 
 ## Assets
 
 - Original AI-generated arrow-and-shield mark: `/manus-storage/public/async-images/Pyg8IOLABcmIcl163kQPX7/image-1.webp` (sidebar).
 - Repository copy: `client/public/retrace-icon.webp` (favicon and portable source asset).
-- Platform logo metadata: literal durable HTTPS URL in `app.config.ts`.
-- No decorative hero illustrations or stock photos are needed for this internal workbench.
-- No UI screenshots are included; browser-based acceptance was not requested.
+- Platform logo: existing literal durable HTTPS URL in `app.config.ts`.
+- No additional decorative imagery is required for this internal workbench. No UI screenshots or browser acceptance are claimed.
 
-## Tokens
+## Color and material
 
-Paper background `#f4f3ee`, dispatch paper `#fffefa`, ink/sidebar `#152a34`, primary evidence green `#2d7653`, text `#1d3039`, and border `#dce0d8`. Amber and red are semantic review/error colors. Dark-theme token equivalents live in `client/src/index.css`.
+Dark default: carbon-green background `#101412`, panels `#171D19`, raised surface `#202821`, off-white text `#EDF2EA`, muted green-gray `#89938A`, border `#303B31`, citron signal `#C6F36A`. Light mode uses warm mineral `#F1F4ED`, off-white panels `#FCFDF9`, forest text `#1A291D`, and a darker green signal `#467021` for contrast; primary confirmation remains citron with dark text. Amber and red carry review/error semantics only. All colors are tokenized in `client/src/index.css`.
 
-DM Sans is the body/headline family; IBM Plex Mono is used for identifiers, labels, traces, and the wordmark. Component spacing and responsive layouts are defined in the same stylesheet. Light/dark switching and three density settings are exposed in the workbench.
+Fine borders and subtle dot-grid coordinates give the real-state canvas a spatial identity. Surfaces group operations and evidence, not every paragraph. Corner grammar: 8px small controls, 12px main surfaces, small pills for statuses. Shadows are limited to floating controls and overlays.
+
+## Typography and spacing
+
+Space Grotesk for headings and body, JetBrains Mono for evidence IDs, hashes, code and schema labels. Body starts at 16px; technical labels at 11–12px; operational headline fluid 40–58px. Use a 4px spacing base with 8/12/16/24/32 multiples. Native text flow prevents clipped content.
+
+Compact navigation rail with visible labels; a slim mission header; one dominant state-driven causal canvas beside a decision inspector. Controls are scenario tiles and a human revision strip. Raw proposals, hidden simulator settings and full ledger use progressive disclosure. Preserve all five primary navigation labels.
+
+## Motion and interaction
+
+180–300ms feedback tied only to user actions, focus or actual state changes. No fake training, pulsing activity, particles, audio or heavy WebGL. Reduced motion disables nonessential transitions. Real start/revise/step/approve actions retain loading, disabled and error states. Explicit hosted-engine cost note; deterministic rules are never labeled trained weights.
+
+Preserve valid saved light/dark preference, default dark for new users, and balanced/compact/spacious density choices. Mobile stacks controls, canvas and inspector with at least 44px touch targets. Focus-visible styling, semantic controls and real state announcements remain mandatory.
 
 ## Voice
 
-Evidence before certainty. Short operational labels. Model, runtime, and human authority remain visibly separate.
+“See what changed. Prove what happened.” Precise, adaptive, accountable.
 
-Examples: “Models propose. The runtime verifies. Humans decide.” and “Adaption training / pending.”
+Examples: “Proposed by the model. Confirmed by the runtime.” and “Evidence first. No blind retries.” Missing training evidence stays pending. No guaranteed win, unsupported security guarantee or simulated model improvement.
