@@ -1,49 +1,149 @@
-# RETRACE × KAVACH — Adaptive Agent Workbench
+<div align="center">
 
-A simulator-backed recovery and synthetic fraud-triage prototype. RETRACE proposes one evidence-grounded recovery step under revised intent and uncertain side effects. KAVACH classifies synthetic complaints and recommends a review-safe next step. Runtime validators, policy applicability, approvals, and human review remain authoritative.
+# RETRACE × KAVACH
 
-## Quickstart
+### A safety-first agent workbench for intent recovery and fraud triage
+
+**When the request changes or the evidence is incomplete, propose the next safe step—not an irreversible action.**
+
+[HackCulture Adaptive Intelligence Challenge](https://hackculture.io/hackathons/adaptive-intelligence-challenge) · [Architecture & build report](docs/BUILD_REPORT_V4.md) · [Data card](DATA_CARD.md)
+
+![Project status: research prototype](https://img.shields.io/badge/status-research%20prototype-c6f36a?style=flat-square&labelColor=101412)
+![Stack: React, TypeScript, Node.js](https://img.shields.io/badge/stack-React%20%7C%20TypeScript%20%7C%20Node.js-101412?style=flat-square)
+![Model status: no trained checkpoint](https://img.shields.io/badge/model-no%20trained%20checkpoint-6b7280?style=flat-square)
+
+</div>
+
+---
+
+## The idea
+
+RETRACE × KAVACH explores a practical question for adaptive agents: **how can a model help when the world is uncertain without becoming the authority that acts on it?**
+
+- **RETRACE** proposes one evidence-grounded recovery step when user intent changes, a tool result is ambiguous, or a side effect may already have happened.
+- **KAVACH** classifies synthetic fraud complaints and suggests a conservative, review-safe next step.
+- **Runtime validators, policy checks, explicit approvals, and human review** remain outside the model and authoritative. A model proposal is not a certified action.
+
+The workbench makes that boundary inspectable. It is a research prototype and simulator-backed demonstration—not a production banking, legal, fraud-determination, or account-recovery service.
+
+## Explore the workbench
+
+| Area | What to look for |
+| --- | --- |
+| **Model Observatory** (`/`) | Follow the data-to-model journey and inspect evidence. Motion illustrates the workflow; it does not represent live training. |
+| **RETRACE recovery** (`/`) | Exercise recovery proposals against simulator state, evidence and approval gates. |
+| **KAVACH triage** (`/triage`) | Inspect synthetic complaint triage and review-safe recommendations. |
+| **Data Lab** (`/dataset`) | Explore synthetic data, lineage and data-quality disclosures. |
+| **Evaluation** (`/evaluation`) | Run bounded smoke evaluations; these are not independent benchmark results. |
+| **Release** (`/release`) | Review model/data release evidence and outstanding release gates. |
+
+## Current evidence—not aspirations
+
+**Status snapshot: 2 December 2026.** This section distinguishes completed evidence from the intended challenge workflow.
+
+- A synthetic RETRACE seed of **2,097 rows** has been uploaded to Adaption. The provider reports `awaiting_input`; it is an unprocessed upload, not a training-ready dataset.
+- A real Adaptive Data estimate of **21 credits / approximately 37 minutes** was returned. Processing has **not** been launched.
+- There are **zero AutoScientist runs**. No base model has been selected or trained for this project.
+- There is **no trained checkpoint, tuned-model benchmark, or measured improvement over a baseline**. The active demo engines are deterministic rules or explicitly selected hosted inference—not project-trained weights.
+- No Hugging Face or Kaggle model release exists. Weight export, license review, independent evaluation, model card completion and publication remain future gates.
+
+The UI reports observed account state and keeps demo inference separate from trained-model claims. Read the [V4 build report](docs/BUILD_REPORT_V4.md) and [Adaption workflow notes](docs/ADAPTION_WORKFLOW.md) for details and next steps.
+
+## Get started
+
+### Requirements
+
+- Node.js and `pnpm` (the project pins `pnpm@10.18.0` in `package.json`)
+- Git, if you plan to contribute
+
+### Install and run locally
 
 ```bash
+git clone https://github.com/Omkarchaithanya/Kavach.git
+cd Kavach
 pnpm install
+cp .env.example .env
 pnpm dev
+```
+
+Open the local URL printed by Vite. Leave provider-dependent secrets unset unless you intentionally use a feature that needs them. Never commit `.env`, API keys, access tokens, real complaint data, or account records.
+
+### Check the project
+
+```bash
 pnpm check
 pnpm test
+pnpm build
 ```
 
-For a production frontend/backend build, use `pnpm build` and `pnpm start`. Platform login, storage, and service contracts remain in the existing server helpers; private keys stay server-side. Copy `.env.example` to `.env` and fill only the values for the local environment.
+To start the production build locally, run `pnpm start` after `pnpm build`.
 
-## Dataset and evaluation
+## Reproducible synthetic data and smoke evaluation
 
-Generate reproducible JSONL artifacts without calling a model:
+Generate a deterministic, synthetic JSONL bundle and SHA-256 manifests without calling a model:
 
 ```bash
-pnpm exec tsx scripts/generate.ts --seed 20261201 --count 2000 --out-dir artifacts/dataset
-
-# Inspect one domain and require a count-only SFT threshold (fails honestly if absent)
-pnpm exec tsx scripts/generate.ts --seed 20261201 --count 2000 --domain retrace --require-train-rows 1000 --out-dir artifacts/retrace-dataset
+pnpm exec tsx scripts/generate.ts \
+  --seed 20261201 \
+  --count 2000 \
+  --out-dir artifacts/dataset
 ```
 
-The generator caps at 2,000 rows, assigns families to splits before expansion, and writes train/validation/evaluation JSONL plus SHA-256 manifests. `--domain all|retrace|kavach` filters exported rows and `--require-train-rows N` validates a count-only threshold. The default 2,000-row artifact is a mixed demonstration sample, not training-ready for either domain after filtering; Adaptive Data filtering and a larger domain-specific authored corpus are still required. Rows are synthetic and template-limited. They contain public prompts and completions only; hidden simulator configuration and oracle state are excluded. See [DATA_CARD.md](DATA_CARD.md).
+The generator caps this export at 2,000 rows. The default mixed sample is for demonstration and is **not** a sufficient domain-specific training set. It assigns scenario families to splits before expansion and keeps synthetic examples separate from any claim about human-reviewed data. See the [data card](DATA_CARD.md) before using or extending the fixtures.
 
-Run the finite smoke evaluator on demand:
+Run the bounded smoke evaluator:
 
 ```bash
-pnpm exec tsx scripts/evaluate.ts --engine deterministic --out-dir artifacts/evaluation
+pnpm exec tsx scripts/evaluate.ts \
+  --engine deterministic \
+  --out-dir artifacts/evaluation
 ```
 
-`plain` and `strong` use actual hosted model inference through the backend recovery/triage adapters and require server-side model service credentials. The evaluator uses eight recovery episodes and four triage cases, reports raw proposals separately from validator-enforced execution, and compares KAVACH taxonomy plus proposed recommendation. It is smoke-only, not a sealed independent benchmark, and does not create trained-model metrics.
+Supported engines are `deterministic`, `plain`, and `strong`. The hosted-model modes require the appropriate server-side credentials. This evaluator is intentionally small and smoke-only; it is **not** a sealed independent benchmark and cannot substantiate a trained-model improvement claim.
 
-## Training and release status
+## Architecture at a glance
 
-The hosted prompt-only smoke path has been exercised for runtime validation; no compact weights have been trained, published, or evaluated as a tuned checkpoint. `scripts/adaption_train.py` is dry-run by default. Use `--execute` only with a real processed dataset ID, `ADAPTION_API_KEY`, and an exact model returned by `autoscientist.list_models`; the helper never fabricates dataset IDs. The earlier draft model IDs were absent from the live Adaption catalog on 1 December 2026. Execution now requires explicit `--model` selection from that live catalog; no model is selected or trained automatically. See `docs/ADAPTION_CONNECTION.md` for the verified read-only connection. See [MODEL_CARD_TEMPLATE.md](MODEL_CARD_TEMPLATE.md), [DATA_CARD.md](DATA_CARD.md), [docs/ADAPTION_WORKFLOW.md](docs/ADAPTION_WORKFLOW.md), and [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md).
+```text
+client/          React workbench, evidence views and interaction flows
+server/          API, recovery/triage orchestration and safety validators
+shared/           Shared schemas and contracts
+scripts/          Reproducible data generation, evaluation and Adaption helpers
+artifacts/        Versioned synthetic data and evidence receipts
+docs/             Workflow, build, review and release documentation
+tests/             Focused unit and integration tests
+```
 
-Do not infer that a downloaded archive contains merged weights. Inspect the export, load an adapter against the exact licensed base, and merge only when licenses and validation permit. Hugging Face and Kaggle publication are pending license, permission, checkpoint, and benchmark checks.
+The recovery and triage components emit bounded proposals. Application-side schemas, evidence checks and approval boundaries determine what the simulator accepts; the language model is not treated as a policy engine or source of truth.
 
-## Safety and durability boundaries
+## Safety, privacy and limitations
 
-All tools are simulated. KAVACH never freezes/releases an account, files an FIR, moves money, or determines liability. Confidence is `UNCALIBRATED` until a calibration set and method are actually measured. Complaint text is untrusted content and must not alter policy or tools. Synthetic examples are not legal, compliance, privacy, multilingual-competence, or production-reliability evidence.
+- All supplied example complaints and account-like values are synthetic. Do not add real customer, payment, identity or banking data.
+- Embedded instructions in complaint text are untrusted input and must not rewrite system policy, tools or output schemas.
+- KAVACH does not freeze or release accounts, file reports, move money, or decide liability. RETRACE proposals do not prove that an external side effect did or did not occur.
+- Confidence is `UNCALIBRATED` until a calibration method and suitable data are actually measured.
+- Synthetic templates and smoke fixtures do not establish legal compliance, privacy compliance, multilingual competence, production reliability or generalized fraud performance.
+- Demo sessions and audit exports are not a durable production ledger, authentication system or rate-limiting service.
 
-Server demo sessions are temporary. Audit exports are useful for inspection but are not production durability or a substitute for a durable ledger. Paid HTTP work has two concurrent-job slots, a zero-length queue, and per-client/global hourly request-unit budgets; an evaluation reserves its maximum 100 model-invocation units. Provider retries can use additional requests. The workbench accepts JSON bodies up to 32 KiB. These are in-memory demo limits, not durable production rate control or user authentication.
+More detail: [Data Card](DATA_CARD.md) · [Adaption connection record](docs/ADAPTION_CONNECTION.md) · [Training-practices synthesis](docs/TRAINING_IMPROVEMENTS_V4.md) · [Release checklist](docs/RELEASE_CHECKLIST.md).
 
-See [docs/BUILD_REPORT.md](docs/BUILD_REPORT.md) for the finished concept-improvement/build report, actual measurements, limitations, and next steps.
+## Contributing
+
+Ideas, careful reviews and reproducible improvements are welcome. Before opening a pull request:
+
+1. Open an issue or discussion describing the proposed change and the behavior or evidence it will improve.
+2. Keep synthetic fixtures synthetic; document provenance and intended use for any new data.
+3. Preserve the separation between model proposals and runtime-enforced policy, validation and approval.
+4. Run `pnpm check`, `pnpm test` and, when relevant, `pnpm build`; include the results and any limitations.
+5. Never include secrets, private user data, or claims unsupported by measured evidence.
+
+### License status
+
+**No `LICENSE` file is currently included.** Until the maintainers choose and add a license, this repository should not be treated as granting permission to reuse, modify, distribute, or submit contributions under open-source terms. Please open an issue to discuss licensing before relying on or contributing code. No license has been selected on the maintainers' behalf.
+
+## Project notes
+
+- [Build report and current gaps](docs/BUILD_REPORT_V4.md)
+- [Adaption workflow](docs/ADAPTION_WORKFLOW.md)
+- [Training data notes](docs/TRAINING_DATA_V4.md)
+- [Model card template](MODEL_CARD_TEMPLATE.md)
+- [Release checklist](docs/RELEASE_CHECKLIST.md)
