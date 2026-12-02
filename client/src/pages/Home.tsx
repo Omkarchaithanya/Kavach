@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import {
+  ArrowRight,
   ArrowUpRight,
   Database,
   Fingerprint,
@@ -12,6 +13,8 @@ import {
   Sun,
   Workflow,
   X,
+  PanelLeft,
+  Play,
 } from "lucide-react";
 import Recovery from "./Recovery";
 import Triage from "./Triage";
@@ -22,22 +25,68 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { api } from "@/lib/workbench";
 import { Label } from "@/components/WorkbenchUI";
 import { ModelObservatory } from "@/components/ModelObservatory";
+import "@/components/AgentWorkspace.css";
 
 const navigation = [
-  { path: "/", label: "Recovery", sub: "RETRACE", icon: Workflow },
-  { path: "/triage", label: "Fraud triage", sub: "KAVACH", icon: Fingerprint },
-  { path: "/dataset", label: "Data lab", sub: "AUTHOR", icon: Database },
+  {
+    path: "/",
+    label: "Recovery",
+    sub: "RETRACE",
+    icon: Workflow,
+    purpose: "Recover work. Preserve intent.",
+    steps: [
+      "Set the scenario",
+      "Inspect the next step",
+      "Decide at the boundary",
+    ],
+  },
+  {
+    path: "/triage",
+    label: "Fraud triage",
+    sub: "KAVACH",
+    icon: Fingerprint,
+    purpose: "Turn uncertain reports into a careful handoff.",
+    steps: [
+      "Provide synthetic evidence",
+      "Inspect the policy gate",
+      "Review the analyst brief",
+    ],
+  },
+  {
+    path: "/dataset",
+    label: "Data lab",
+    sub: "AUTHOR",
+    icon: Database,
+    purpose: "Understand what the model will learn.",
+    steps: [
+      "Inspect the seed",
+      "Review rows & provenance",
+      "Check processing readiness",
+    ],
+  },
   {
     path: "/evaluation",
     label: "Evaluation",
     sub: "MEASURE",
     icon: FlaskConical,
+    purpose: "Separate model behavior from runtime protection.",
+    steps: [
+      "Define the experiment",
+      "Measure actual outcomes",
+      "Compare with evidence",
+    ],
   },
   {
     path: "/release",
     label: "Training & release",
     sub: "OWN",
     icon: ArrowUpRight,
+    purpose: "Build, customize, and release—with proof.",
+    steps: [
+      "Inspect the requirements",
+      "Track real artifacts",
+      "Verify both release hosts",
+    ],
   },
 ];
 
@@ -48,7 +97,7 @@ export default function Home() {
   const [tweaks, setTweaks] = useState(false);
   const [density, setDensity] = useState("balanced");
   const [model, setModel] = useState("Checking service…");
-
+  const [homeView, setHomeView] = useState<"demo" | "workspace">("demo");
   useEffect(() => {
     let active = true;
     api
@@ -76,11 +125,10 @@ export default function Home() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-
   const current =
     navigation.find(item => item.path === location) || navigation[0];
   return (
-    <div className={`workbench density-${density}`}>
+    <div className={`workbench agent-workbench density-${density}`}>
       <a href="#workspace-main" className="skip-link">
         Skip to workspace
       </a>
@@ -101,7 +149,11 @@ export default function Home() {
             <small>KAVACH</small>
           </div>
         </Link>
-        <Label className="sidebar-label">Control room</Label>
+        <div className="workspace-edition">
+          <span>ADAPTIVE EVIDENCE LAB</span>
+          <small>Experiment workbench / 01</small>
+        </div>
+        <Label className="sidebar-label">Workspace</Label>
         <nav aria-label="Workbench navigation">
           {navigation.map((item, index) => (
             <Link
@@ -110,7 +162,7 @@ export default function Home() {
               aria-current={location === item.path ? "page" : undefined}
               className={`nav-link ${location === item.path ? "active" : ""}`}
             >
-              <item.icon size={20} strokeWidth={1.6} />
+              <item.icon size={19} strokeWidth={1.6} />
               <span>
                 {item.label}
                 <small>{item.sub}</small>
@@ -123,7 +175,7 @@ export default function Home() {
         </nav>
         <div className="sidebar-bottom">
           <div className="lab-state">
-            <ShieldCheck size={20} />
+            <ShieldCheck size={19} />
             <div>
               <strong>Simulation only</strong>
               <small>No external actions</small>
@@ -134,7 +186,7 @@ export default function Home() {
             <br />
             Runtime verifies.
             <br />
-            Humans decide.
+            <span>Humans decide.</span>
           </p>
           <a
             href="https://hackculture.io/hackathons/adaptive-intelligence-challenge"
@@ -166,14 +218,15 @@ export default function Home() {
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
           <div className="breadcrumb">
-            <span>ADAPTIVE EVIDENCE LAB</span>
+            <span>
+              <PanelLeft size={14} /> WORKSPACE
+            </span>
             <span className="breadcrumb-separator">/</span>
             <b>{current.label}</b>
           </div>
           <div className="topbar-actions">
-            <span className="model-label">
-              <span className="model-label-caption">HOSTED ENGINE</span>
-              <code>{model}</code>
+            <span className="workspace-sandbox-label">
+              <span /> Research prototype
             </span>
             <button
               className="icon-button"
@@ -184,30 +237,105 @@ export default function Home() {
               }
               onClick={toggleTheme}
             >
-              {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
+              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
             </button>
           </div>
         </header>
-        <main id="workspace-main" className="main-content" tabIndex={-1}>
-          {location === "/" && <ModelObservatory />}
-          {location === "/triage" ? (
-            <Triage />
-          ) : location === "/dataset" ? (
-            <Dataset />
-          ) : location === "/evaluation" ? (
-            <Evaluation />
-          ) : location === "/release" ? (
-            <Release />
+        <main
+          id="workspace-main"
+          className={`main-content route-${current.sub.toLowerCase()}`}
+          tabIndex={-1}
+        >
+          <div className="workspace-route-heading">
+            <div>
+              <current.icon size={17} />
+              <span>
+                {current.sub} / {current.purpose}
+              </span>
+            </div>
+            <span className="workspace-route-index">
+              EXPERIMENT{" "}
+              {String(navigation.indexOf(current) + 1).padStart(2, "0")}
+            </span>
+          </div>
+          {location === "/" ? (
+            <>
+              <div
+                className="workspace-view-switch"
+                role="group"
+                aria-label="Recovery view"
+              >
+                <button
+                  type="button"
+                  className={homeView === "demo" ? "is-active" : ""}
+                  aria-pressed={homeView === "demo"}
+                  onClick={() => setHomeView("demo")}
+                >
+                  <Play size={14} /> Agent overview
+                </button>
+                <button
+                  type="button"
+                  className={homeView === "workspace" ? "is-active" : ""}
+                  aria-pressed={homeView === "workspace"}
+                  onClick={() => setHomeView("workspace")}
+                >
+                  <Workflow size={15} /> Recovery workspace{" "}
+                  <ArrowRight size={14} />
+                </button>
+              </div>
+              <div hidden={homeView !== "demo"}>
+                <ModelObservatory
+                  onOpenWorkspace={() => setHomeView("workspace")}
+                />
+              </div>
+              <div hidden={homeView !== "workspace"} id="recovery-workspace">
+                <div
+                  className="workspace-journey"
+                  aria-label="Recovery workflow"
+                >
+                  {current.steps.map((step, index) => (
+                    <span key={step}>
+                      <b>0{index + 1}</b>
+                      {step}
+                      {index < 2 && <ArrowRight size={13} />}
+                    </span>
+                  ))}
+                </div>
+                <Recovery />
+              </div>
+            </>
           ) : (
-            <Recovery />
+            <>
+              <div
+                className="workspace-journey"
+                aria-label={`${current.label} workflow`}
+              >
+                {current.steps.map((step, index) => (
+                  <span key={step}>
+                    <b>0{index + 1}</b>
+                    {step}
+                    {index < 2 && <ArrowRight size={13} />}
+                  </span>
+                ))}
+              </div>
+              {location === "/triage" ? (
+                <Triage />
+              ) : location === "/dataset" ? (
+                <Dataset />
+              ) : location === "/evaluation" ? (
+                <Evaluation />
+              ) : (
+                <Release />
+              )}
+            </>
           )}
         </main>
         <footer className="workspace-footer">
           <span>
-            Evidence-grounded agents · temporary demo sessions · no live
-            financial actions
+            Evidence-grounded agents · temporary sessions · no live financial
+            actions
           </span>
-          <span>Adaption weights: pending</span>
+          <span>Own trained weights: pending</span>
         </footer>
       </div>
       <button
@@ -216,8 +344,7 @@ export default function Home() {
         aria-controls="workspace-tweaks"
         onClick={() => setTweaks(!tweaks)}
       >
-        <Settings2 size={16} />
-        Tweaks
+        <Settings2 size={16} /> Tweaks
       </button>
       {tweaks && (
         <section
@@ -251,6 +378,14 @@ export default function Home() {
               ? "Switch to mineral light"
               : "Switch to carbon dark"}
           </button>
+          <div className="workspace-engine-detail">
+            <Label>Hosted demo engine</Label>
+            <code>{model}</code>
+            <p>
+              Used only when explicitly selected. Not our Adaption-trained
+              checkpoint.
+            </p>
+          </div>
         </section>
       )}
     </div>

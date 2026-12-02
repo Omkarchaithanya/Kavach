@@ -13,6 +13,7 @@ import {
 import { Link } from "wouter";
 import type { ModelLifecycle as ModelLifecycleSnapshot } from "@shared/modelLifecycle";
 import { trainingSeedPresentation } from "@shared/modelLifecycle";
+import { AgentReplay } from "./AgentReplay";
 import "./ModelObservatory.css";
 
 type RunStatus = ModelLifecycleSnapshot["adaptiveData"]["status"];
@@ -327,7 +328,11 @@ function StationDetails({
   );
 }
 
-export function ModelObservatory() {
+export function ModelObservatory({
+  onOpenWorkspace,
+}: {
+  onOpenWorkspace: () => void;
+}) {
   const [snapshot, setSnapshot] = useState<ModelLifecycleSnapshot | null>(null);
   const [snapshotState, setSnapshotState] = useState<SnapshotState>("loading");
   const [error, setError] = useState<string | null>(null);
@@ -399,24 +404,22 @@ export function ModelObservatory() {
       <section className="observatory-hero">
         <div className="observatory-hero-copy">
           <p className="observatory-eyebrow">
-            <span className="observatory-eyebrow-mark" /> Early viewable · model
-            lifecycle
+            <span className="observatory-eyebrow-mark" /> RETRACE × KAVACH /
+            Adaptive evidence agents
           </p>
           <h1 id="model-observatory-title">
-            Build a model.
+            When intent changes,
             <br />
-            <em>Prove what changed.</em>
+            <em>evidence leads.</em>
           </h1>
           <p className="observatory-lede">
-            A read-only window into the experiment: authored data, account
-            receipts, model comparison, and the boundary between a hosted demo
-            and our own checkpoint.
+            Recover interrupted work without guessing what happened. Understand
+            the revision, inspect the evidence, and stop where a human decision
+            belongs.
           </p>
           <div className="observatory-hero-meta" aria-label="Observatory scope">
-            <span>
-              SCHEMA <code>retrace.model-lifecycle.v1</code>
-            </span>
-            <span>WORKFLOW ILLUSTRATION · NOT LIVE TRAINING</span>
+            <span>RECOVERY + FRAUD TRIAGE</span>
+            <span>SIMULATION WORKBENCH · TRAINING PENDING</span>
           </div>
         </div>
         <aside className="observatory-boundary" aria-label="Inference boundary">
@@ -439,6 +442,8 @@ export function ModelObservatory() {
           </p>
         </aside>
       </section>
+
+      <AgentReplay onOpenWorkspace={onOpenWorkspace} />
 
       <section
         className="observatory-status-strip"
@@ -484,145 +489,160 @@ export function ModelObservatory() {
         )}
       </section>
 
-      <section className="observatory-canvas" aria-labelledby="lifecycle-title">
-        <header className="observatory-canvas-head">
-          <div>
-            <p className="observatory-label">The kinetic path</p>
-            <h2 id="lifecycle-title">
-              From authored rows to accountable release.
-            </h2>
-          </div>
-          <button
-            type="button"
-            className="observatory-pause"
-            onClick={togglePause}
-            aria-pressed={isPaused}
-          >
-            {isPaused ? (
-              <Play size={15} aria-hidden="true" />
-            ) : (
-              <Pause size={15} aria-hidden="true" />
-            )}
-            {isPaused ? "Resume illustration" : "Pause illustration"}
-          </button>
-        </header>
-
-        <div className={`observatory-pipeline ${isPaused ? "is-paused" : ""}`}>
-          <div className="observatory-pipeline-track" aria-hidden="true" />
-          {stations.map(station => {
-            const status = statusForStation(station.id, snapshot);
-            const selected = station.id === activeStation.id;
-            return (
-              <button
-                key={station.id}
-                type="button"
-                className={`observatory-station observatory-tone-${status.tone} ${selected ? "is-selected" : ""}`}
-                aria-pressed={selected}
-                onClick={() => setSelectedStation(station.id)}
-              >
-                <span className="observatory-station-topline">
-                  <span className="observatory-station-number">
-                    {station.number}
-                  </span>
-                  <span className="observatory-station-kicker">
-                    {station.kicker}
-                  </span>
-                </span>
-                <span className="observatory-station-dot" aria-hidden="true">
-                  <span />
-                </span>
-                <strong>{station.label}</strong>
-                <span className="observatory-station-status">
-                  {status.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        <p className="observatory-motion-note">
-          The moving signal explains the order of work; it does not claim that
-          training is running.
-        </p>
-      </section>
-
-      <section
-        className="observatory-inspector"
-        aria-labelledby="inspector-title"
-      >
-        <div className="observatory-inspector-main">
-          <div className="observatory-inspector-heading">
-            <div>
-              <p className="observatory-label">
-                Station {activeStation.number}
-              </p>
-              <h2 id="inspector-title">{activeStation.label}</h2>
-            </div>
-            <span
-              className={`observatory-inspector-status observatory-tone-${activeStatus.tone}`}
-            >
-              <i />
-              {activeStatus.label}
-            </span>
-          </div>
-          <p className="observatory-inspector-intro">{activeStation.detail}</p>
-          <StationDetails station={activeStation.id} snapshot={snapshot} />
-          <Link className="observatory-route-link" href={activeStation.route}>
-            {activeStation.routeLabel}{" "}
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </Link>
-        </div>
-
-        <aside
-          className="observatory-inspector-side"
-          aria-label="Account receipt and next action"
+      <details className="observatory-evidence-disclosure">
+        <summary>
+          <span>Model-building evidence</span>
+          <small>Adaptive Data → AutoScientist → Evaluation / Release</small>
+          <ArrowRight size={18} aria-hidden="true" />
+        </summary>
+        <section
+          className="observatory-canvas"
+          aria-labelledby="lifecycle-title"
         >
-          <div className="observatory-receipt-block">
-            <p className="observatory-label">Account receipt</p>
-            <div className="observatory-receipt-grid">
+          <header className="observatory-canvas-head">
+            <div>
+              <p className="observatory-label">The kinetic path</p>
+              <h2 id="lifecycle-title">
+                From authored rows to accountable release.
+              </h2>
+            </div>
+            <button
+              type="button"
+              className="observatory-pause"
+              onClick={togglePause}
+              aria-pressed={isPaused}
+            >
+              {isPaused ? (
+                <Play size={15} aria-hidden="true" />
+              ) : (
+                <Pause size={15} aria-hidden="true" />
+              )}
+              {isPaused ? "Resume illustration" : "Pause illustration"}
+            </button>
+          </header>
+
+          <div
+            className={`observatory-pipeline ${isPaused ? "is-paused" : ""}`}
+          >
+            <div className="observatory-pipeline-track" aria-hidden="true" />
+            {stations.map(station => {
+              const status = statusForStation(station.id, snapshot);
+              const selected = station.id === activeStation.id;
+              return (
+                <button
+                  key={station.id}
+                  type="button"
+                  className={`observatory-station observatory-tone-${status.tone} ${selected ? "is-selected" : ""}`}
+                  aria-pressed={selected}
+                  onClick={() => setSelectedStation(station.id)}
+                >
+                  <span className="observatory-station-topline">
+                    <span className="observatory-station-number">
+                      {station.number}
+                    </span>
+                    <span className="observatory-station-kicker">
+                      {station.kicker}
+                    </span>
+                  </span>
+                  <span className="observatory-station-dot" aria-hidden="true">
+                    <span />
+                  </span>
+                  <strong>{station.label}</strong>
+                  <span className="observatory-station-status">
+                    {status.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="observatory-motion-note">
+            The moving signal explains the order of work; it does not claim that
+            training is running.
+          </p>
+        </section>
+
+        <section
+          className="observatory-inspector"
+          aria-labelledby="inspector-title"
+        >
+          <div className="observatory-inspector-main">
+            <div className="observatory-inspector-heading">
               <div>
-                <strong>
-                  {snapshot
-                    ? formatNullable(snapshot.account.datasetCount)
-                    : "—"}
-                </strong>
-                <span>Datasets</span>
+                <p className="observatory-label">
+                  Station {activeStation.number}
+                </p>
+                <h2 id="inspector-title">{activeStation.label}</h2>
               </div>
-              <div>
-                <strong>
-                  {snapshot
-                    ? formatNullable(snapshot.account.trainingRunCount)
-                    : "—"}
-                </strong>
-                <span>Training runs</span>
+              <span
+                className={`observatory-inspector-status observatory-tone-${activeStatus.tone}`}
+              >
+                <i />
+                {activeStatus.label}
+              </span>
+            </div>
+            <p className="observatory-inspector-intro">
+              {activeStation.detail}
+            </p>
+            <StationDetails station={activeStation.id} snapshot={snapshot} />
+            <Link className="observatory-route-link" href={activeStation.route}>
+              {activeStation.routeLabel}{" "}
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+
+          <aside
+            className="observatory-inspector-side"
+            aria-label="Account receipt and next action"
+          >
+            <div className="observatory-receipt-block">
+              <p className="observatory-label">Account receipt</p>
+              <div className="observatory-receipt-grid">
+                <div>
+                  <strong>
+                    {snapshot
+                      ? formatNullable(snapshot.account.datasetCount)
+                      : "—"}
+                  </strong>
+                  <span>Datasets</span>
+                </div>
+                <div>
+                  <strong>
+                    {snapshot
+                      ? formatNullable(snapshot.account.trainingRunCount)
+                      : "—"}
+                  </strong>
+                  <span>Training runs</span>
+                </div>
               </div>
             </div>
-          </div>
-          <div className="observatory-next-action">
-            <p className="observatory-label">Next action</p>
-            <p>
-              {snapshot
-                ? snapshot.nextAction
-                : "Awaiting the read-only connector snapshot."}
-            </p>
-          </div>
-          <div className="observatory-inspector-links">
-            <Link href="/evaluation">
-              Evaluation <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-            <Link href="/release">
-              Training &amp; release <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-            <a
-              href="https://adaptionlabs.ai/app"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Open official Adaption app{" "}
-              <ExternalLink size={14} aria-hidden="true" />
-            </a>
-          </div>
-        </aside>
-      </section>
+            <div className="observatory-next-action">
+              <p className="observatory-label">Next action</p>
+              <p>
+                {snapshot
+                  ? snapshot.nextAction
+                  : "Awaiting the read-only connector snapshot."}
+              </p>
+            </div>
+            <div className="observatory-inspector-links">
+              <Link href="/evaluation">
+                Evaluation <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+              <Link href="/release">
+                Training &amp; release{" "}
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+              <a
+                href="https://adaptionlabs.ai/app"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open official Adaption app{" "}
+                <ExternalLink size={14} aria-hidden="true" />
+              </a>
+            </div>
+          </aside>
+        </section>
+      </details>
 
       {error && (
         <div className="observatory-error" role="alert">
