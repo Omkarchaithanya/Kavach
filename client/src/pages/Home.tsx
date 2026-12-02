@@ -97,7 +97,27 @@ export default function Home() {
   const [tweaks, setTweaks] = useState(false);
   const [density, setDensity] = useState("balanced");
   const [model, setModel] = useState("Checking service…");
-  const [homeView, setHomeView] = useState<"demo" | "workspace">("demo");
+  const [homeView, setHomeView] = useState<"demo" | "workspace">(() =>
+    window.location.hash === "#recovery-workspace" ? "workspace" : "demo"
+  );
+  useEffect(() => {
+    const syncHash = () => {
+      setHomeView(
+        window.location.hash === "#recovery-workspace" ? "workspace" : "demo"
+      );
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, [location]);
+  function openRecoveryWorkspace() {
+    setHomeView("workspace");
+    window.requestAnimationFrame(() =>
+      document
+        .getElementById("recovery-workspace")
+        ?.focus({ preventScroll: true })
+    );
+  }
   useEffect(() => {
     let active = true;
     api
@@ -285,10 +305,15 @@ export default function Home() {
               </div>
               <div hidden={homeView !== "demo"}>
                 <ModelObservatory
-                  onOpenWorkspace={() => setHomeView("workspace")}
+                  onOpenWorkspace={openRecoveryWorkspace}
+                  visible={homeView === "demo"}
                 />
               </div>
-              <div hidden={homeView !== "workspace"} id="recovery-workspace">
+              <div
+                hidden={homeView !== "workspace"}
+                id="recovery-workspace"
+                tabIndex={-1}
+              >
                 <div
                   className="workspace-journey"
                   aria-label="Recovery workflow"

@@ -14,6 +14,8 @@ import {
 } from "@/components/WorkbenchUI";
 import { triageEvidencePacket } from "@shared/evidence";
 import "@/components/EvidencePacket.css";
+import "@/components/AgentSurfaces.css";
+
 const samples = [
   {
     title: "Digital arrest · Hinglish",
@@ -65,6 +67,7 @@ const defaultInput: TriageInput = {
 export default function Triage() {
   const [input, setInput] = useState(defaultInput);
   const [result, setResult] = useState<TriageResult | null>(null);
+  const [resultInput, setResultInput] = useState<TriageInput | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   function update<K extends keyof TriageInput>(key: K, value: TriageInput[K]) {
@@ -72,18 +75,31 @@ export default function Triage() {
   }
   async function run() {
     if (busy) return;
+    const requestInput = input;
     setBusy(true);
     setError(null);
     try {
-      setResult(await api.triage(input));
+      setResult(await api.triage(requestInput));
+      setResultInput(requestInput);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Triage failed.");
     } finally {
       setBusy(false);
     }
   }
+  const resultIsCurrent = Boolean(
+    result &&
+      resultInput &&
+      JSON.stringify(resultInput) === JSON.stringify(input)
+  );
+  const resultStatus = result
+    ? resultIsCurrent
+      ? "Review, never auto-execute"
+      : "Previous request · refresh required"
+    : "Awaiting case";
+
   return (
-    <>
+    <div className="triage-page agent-surface-page">
       <div className="page-heading">
         <div>
           <Label>02 / financial-fraud triage</Label>
@@ -98,11 +114,24 @@ export default function Triage() {
           </p>
         </div>
         <div className="heading-aside">
-          <Status tone="amber">Human decision required</Status>
-          <span className="mono">KAVACH / TRIAGE v1</span>
+          <Status tone="amber">
+            {result
+              ? resultIsCurrent
+                ? "Human decision required"
+                : "Result needs refresh"
+              : "Awaiting dispatch"}
+          </Status>
+          <span className="mono">
+            {result
+              ? resultIsCurrent
+                ? "CURRENT REQUEST"
+                : "PREVIOUS REQUEST"
+              : "NO DISPATCH YET"}{" "}
+            / KAVACH
+          </span>
         </div>
       </div>
-      <div className="safety-ribbon">
+      <div className="safety-ribbon triage-safety-ribbon">
         <ShieldCheck size={17} />
         <span>
           <b>Synthetic data only.</b> Do not enter real customer information.
@@ -111,8 +140,38 @@ export default function Triage() {
         </span>
       </div>
       <ErrorNotice error={error} />
-      <div className="triage-layout">
-        <Panel title="Case intake" number="A">
+      <div className="triage-flow" aria-label="Triage decision path">
+        <div className="triage-flow-step is-active">
+          <span>01</span>
+          <div>
+            <strong>Model proposal</strong>
+            <small>Raw recommendation from this request</small>
+          </div>
+        </div>
+        <div className="triage-flow-step">
+          <span>02</span>
+          <div>
+            <strong>Runtime gate</strong>
+            <small>Policy, evidence, and scope checks</small>
+          </div>
+        </div>
+        <div className="triage-flow-step">
+          <span>03</span>
+          <div>
+            <strong>Human handoff</strong>
+            <small>Analyst reviews the dispatch slip</small>
+          </div>
+        </div>
+        <div className="triage-flow-step">
+          <span>04</span>
+          <div>
+            <strong>External action</strong>
+            <small>Always none in this harness</small>
+          </div>
+        </div>
+      </div>
+      <div className="triage-layout triage-workbench">
+        <Panel title="Case intake" number="A" className="triage-intake-panel">
           <div className="panel-body">
             <Field label="Load an authored scenario">
               <select
@@ -251,15 +310,23 @@ export default function Triage() {
             </Action>
           </div>
         </Panel>
-        <div>
+        <div className="triage-result-column">
           <Panel
             title="Policy dispatch slip"
             number="B"
+            className={`triage-result-panel ${resultIsCurrent ? "is-current" : result ? "is-stale" : "is-empty"}`}
             actions={
               result ? (
                 <button
                   className="text-button"
+                  disabled={!resultIsCurrent}
+                  title={
+                    resultIsCurrent
+                      ? "Export evidence for this request"
+                      : "Generate a new dispatch before exporting current evidence"
+                  }
                   onClick={() =>
+                    resultIsCurrent &&
                     download(
                       "kavach-redacted-evidence.json",
                       pretty(triageEvidencePacket(result))
@@ -270,10 +337,32 @@ export default function Triage() {
                   Evidence packet
                 </button>
               ) : (
-                <Status>Awaiting case</Status>
+                <Status>{resultStatus}</Status>
               )
             }
           >
+            <div className="triage-result-state">
+              <div>
+                <Label>Current request state</Label>
+                <strong>
+                  {result
+                    ? resultIsCurrent
+                      ? "Dispatch reflects the fields at left"
+                      : "Fields changed after this dispatch"
+                    : "No dispatch has been generated"}
+                </strong>
+              </div>
+              <Status tone={result ? "amber" : "neutral"}>
+                {resultStatus}
+              </Status>
+            </div>
+            {result && !resultIsCurrent && (
+              <div className="triage-stale-note" role="status">
+                This evidence belongs to a previous request. Generate a new
+                dispatch before using it to represent the current intake or
+                exporting current evidence.
+              </div>
+            )}
             {result ? (
               <div className="triage-dispatch">
                 <div className="dispatch-title">
@@ -405,6 +494,6 @@ export default function Triage() {
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }

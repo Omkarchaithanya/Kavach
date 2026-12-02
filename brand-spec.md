@@ -36,3 +36,11 @@ Preserve valid saved light/dark preference, default dark for new users, and bala
 “See what changed. Prove what happened.” Precise, adaptive, accountable.
 
 Examples: “Proposed by the model. Confirmed by the runtime.” and “Evidence first. No blind retries.” Missing training evidence stays pending. No guaranteed win, unsupported security guarantee or simulated model improvement.
+
+## Evidence-first agent workspace v5 — 2 December 2026
+
+The user approved the research-led interface-wide extension of Kinetic Model Observatory. Existing logo, Space Grotesk/JetBrains Mono, carbon/off-white/citron identity and all five route meanings remain. The shared shell has a wider readable navigation spine, contextual route descriptions, a concise workflow guide and an explicit overview-versus-actual-workspace switch. Native disclosures keep exact proofs accessible without overwhelming the operational view.
+
+The signature homepage asset is the real interactive `AgentReplay` component—not generated imagery. Its intentional orbital scan and staged receipt explain a synthetic intent → evidence → proposal → validation → human-review sequence. No model, account, training, approval or external action runs. Playback starts only on user request, has pause/manual navigation, stops when hidden, and switches to manual steps for reduced motion. Actual Recovery activity is instead rendered from the real public ledger and real pending request state. These two sources are visibly distinct.
+
+Data lab leads with the uploaded V4 seed and actual recorded readiness; historical generators occupy a separate disclosure. Triage distinguishes prior/current request, raw proposal, runtime gate and analyst handoff. Evaluation separates application smoke experiments from missing trained comparisons. Release leads with actual pipeline proof and blockers. Light mode uses forest green for readable foreground accents; the deep replay illustration remains a deliberately dark explanatory surface. No screenshot or browser acceptance is claimed for this increment.

@@ -14,6 +14,7 @@ import type { ChallengeEvidence } from "@shared/challenge";
 import { api } from "@/lib/workbench";
 import { ErrorNotice, Label, Panel, Status } from "@/components/WorkbenchUI";
 import "@/components/ChallengeEvidence.css";
+import "@/components/AgentSurfaces.css";
 
 const requiredCriteria = [
   "Baseline gain",
@@ -270,7 +271,7 @@ export default function Release() {
   }, [load]);
 
   return (
-    <div className="challenge-page">
+    <div className="challenge-page release-page agent-surface-page">
       <div className="page-heading">
         <div>
           <Label>05 / challenge evidence</Label>
@@ -293,14 +294,15 @@ export default function Release() {
       </div>
       <ErrorNotice error={error} />
       {loading && !evidence ? (
-        <Panel title="Challenge evidence" number="A">
+        <Panel title="Actual pipeline & proof state" number="A">
           <ChallengeLoading />
         </Panel>
       ) : evidence ? (
         <>
           <Panel
-            title="Official brief &amp; boundary"
+            title="Actual pipeline & proof state"
             number="A"
+            className="release-pipeline-panel"
             actions={
               <button
                 className="button-secondary challenge-refresh"
@@ -311,7 +313,43 @@ export default function Release() {
                 Refresh evidence
               </button>
             }
-            className="challenge-hero-panel"
+          >
+            <div className="release-proof-intro">
+              <div>
+                <Label>Observed from the challenge evidence API</Label>
+                <h2>Proof path, not a readiness score.</h2>
+                <p>
+                  Each stage below reports whether an inspectable record exists.
+                  Pending stages are not simulated, and no trained weights or
+                  account completion is inferred from local files.
+                </p>
+              </div>
+              <Status tone="amber">
+                {evidence.submissionComplete
+                  ? "Submission complete"
+                  : "Submission incomplete"}
+              </Status>
+            </div>
+            <Pipeline evidence={evidence} />
+            <div className="release-blockers">
+              <Label>Current blockers returned by API</Label>
+              {evidence.blockers.length ? (
+                <ul>
+                  {evidence.blockers.map(blocker => (
+                    <li key={blocker}>{blocker}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p>
+                  No blocker record returned; submissionComplete remains false.
+                </p>
+              )}
+            </div>
+          </Panel>
+          <Panel
+            title="Official brief &amp; boundary"
+            number="B"
+            className="challenge-hero-panel release-brief-panel"
           >
             <div className="challenge-hero-grid">
               <div className="challenge-hero-copy">
@@ -374,8 +412,8 @@ export default function Release() {
               </a>
             </div>
           </Panel>
-          <div className="challenge-board-grid">
-            <Panel title="Five unweighted criteria" number="B">
+          <div className="release-board-grid">
+            <Panel title="Five unweighted criteria" number="C">
               <p className="challenge-section-intro">
                 The board reports the API’s evidence state. Partial means
                 something inspectable exists; pending means the required proof
@@ -383,32 +421,48 @@ export default function Release() {
               </p>
               <CriterionRows evidence={evidence} />
             </Panel>
-            <div className="challenge-side-stack">
-              <Panel title="Mandatory pipeline" number="C">
-                <Pipeline evidence={evidence} />
-              </Panel>
+            <div className="release-side-stack">
               <Panel title="Actual artifacts" number="D">
                 <ArtifactLedger evidence={evidence} />
               </Panel>
-              <Panel title="Data &amp; model comparison" number="E">
-                <DataProfiles evidence={evidence} />
-              </Panel>
-              <Panel title="Dual-host release" number="F">
-                <ReleaseHosts evidence={evidence} />
-              </Panel>
+              <details className="release-disclosure">
+                <summary>
+                  <span>Data &amp; model comparison</span>
+                  <small>Counts, manifests, and missing model results</small>
+                </summary>
+                <Panel title="Data &amp; model comparison" number="E">
+                  <DataProfiles evidence={evidence} />
+                </Panel>
+              </details>
+              <details className="release-disclosure">
+                <summary>
+                  <span>Dual-host release</span>
+                  <small>Open-weight destinations</small>
+                </summary>
+                <Panel title="Dual-host release" number="F">
+                  <ReleaseHosts evidence={evidence} />
+                </Panel>
+              </details>
             </div>
           </div>
-          <Panel
-            title="Reproducibility path"
-            number="G"
-            className="challenge-command-panel"
-          >
-            <div className="challenge-command-grid">
-              <div>
-                <Label>
-                  <FileCode2 size={14} /> Repository commands
-                </Label>
-                <pre>{`pnpm install --frozen-lockfile
+          <details className="release-disclosure release-reproducibility">
+            <summary>
+              <span>Reproducibility path</span>
+              <small>
+                Commands and product guidance · no fabricated training proof
+              </small>
+            </summary>
+            <Panel
+              title="Reproducibility path"
+              number="G"
+              className="challenge-command-panel"
+            >
+              <div className="challenge-command-grid">
+                <div>
+                  <Label>
+                    <FileCode2 size={14} /> Repository commands
+                  </Label>
+                  <pre>{`pnpm install --frozen-lockfile
 pnpm dev
 pnpm check && pnpm test
 
@@ -421,47 +475,49 @@ pnpm exec tsx scripts/evaluate.ts --engine deterministic
 
 # Inspect the Adaption training entrypoint
 python3 scripts/adaption_train.py --help`}</pre>
-              </div>
-              <div>
-                <p>
-                  These commands reproduce the application harness and authored
-                  fixtures. They do not manufacture Adaptive Data, a trained
-                  checkpoint, baseline gain, or host releases.
-                </p>
-                <div className="challenge-command-links">
-                  <a
-                    href="https://adaptionlabs.ai/adaptive-data"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Adaptive Data <ExternalLink size={12} />
-                  </a>
-                  <a
-                    href="https://docs.adaptionlabs.ai/autoscientist/supported-models/"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    AutoScientist models <ExternalLink size={12} />
-                  </a>
-                  <a
-                    href="https://docs.adaptionlabs.ai/autoscientist/download-the-model/"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Download model guidance <ExternalLink size={12} />
-                  </a>
+                </div>
+                <div>
+                  <p>
+                    These commands reproduce the application harness and
+                    authored fixtures. They do not manufacture Adaptive Data, a
+                    trained checkpoint, baseline gain, or host releases.
+                  </p>
+                  <div className="challenge-command-links">
+                    <a
+                      href="https://adaptionlabs.ai/adaptive-data"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Adaptive Data <ExternalLink size={12} />
+                    </a>
+                    <a
+                      href="https://docs.adaptionlabs.ai/autoscientist/supported-models/"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      AutoScientist models <ExternalLink size={12} />
+                    </a>
+                    <a
+                      href="https://docs.adaptionlabs.ai/autoscientist/download-the-model/"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Download model guidance <ExternalLink size={12} />
+                    </a>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div className="challenge-account-note">
-              <AlertTriangle size={16} />
-              <span>
-                A real Adaption account and actual training run are required to
-                complete Adaptive Data → AutoScientist → Visualize. The official
-                submission is individual and immutable during the stated window.
-              </span>
-            </div>
-          </Panel>
+              <div className="challenge-account-note">
+                <AlertTriangle size={16} />
+                <span>
+                  A real Adaption account and actual training run are required
+                  to complete Adaptive Data → AutoScientist → Visualize. The
+                  official submission is individual and immutable during the
+                  stated window.
+                </span>
+              </div>
+            </Panel>
+          </details>
         </>
       ) : null}
     </div>

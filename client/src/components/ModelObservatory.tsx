@@ -330,8 +330,10 @@ function StationDetails({
 
 export function ModelObservatory({
   onOpenWorkspace,
+  visible = true,
 }: {
   onOpenWorkspace: () => void;
+  visible?: boolean;
 }) {
   const [snapshot, setSnapshot] = useState<ModelLifecycleSnapshot | null>(null);
   const [snapshotState, setSnapshotState] = useState<SnapshotState>("loading");
@@ -443,7 +445,7 @@ export function ModelObservatory({
         </aside>
       </section>
 
-      <AgentReplay onOpenWorkspace={onOpenWorkspace} />
+      <AgentReplay onOpenWorkspace={onOpenWorkspace} visible={visible} />
 
       <section
         className="observatory-status-strip"

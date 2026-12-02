@@ -1,0 +1,62 @@
+{
+  "schema": "retrace.ui-http.v5",
+  "checks": [
+    {
+      "name": "route_/",
+      "passed": true
+    },
+    {
+      "name": "route_/triage",
+      "passed": true
+    },
+    {
+      "name": "route_/dataset",
+      "passed": true
+    },
+    {
+      "name": "route_/evaluation",
+      "passed": true
+    },
+    {
+      "name": "route_/release",
+      "passed": true
+    },
+    {
+      "name": "five_route_manifest",
+      "passed": true
+    },
+    {
+      "name": "receipt_not_live",
+      "passed": true
+    },
+    {
+      "name": "pending_not_trained",
+      "passed": true
+    },
+    {
+      "name": "download_hash_training-seed-v4",
+      "passed": true
+    },
+    {
+      "name": "download_hash_training-manifest-v4",
+      "passed": true
+    },
+    {
+      "name": "download_hash_training-audit-v4",
+      "passed": true
+    },
+    {
+      "name": "download_hash_adaptive-data-quote-v4",
+      "passed": true
+    },
+    {
+      "name": "download_hash_adaptive-data-request-v4",
+      "passed": true
+    }
+  ],
+  "passed": 13,
+  "total": 13,
+  "hostedCalls": 0,
+  "adaptionPaidOperations": 0,
+  "browserAcceptance": false
+}

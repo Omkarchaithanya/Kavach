@@ -1,0 +1,668 @@
+/* Evidence-first surfaces for the three secondary workbench routes. */
+.agent-surface-page {
+  min-width: 0;
+}
+
+.agent-surface-page .page-heading {
+  margin-bottom: 24px;
+}
+
+.agent-surface-page .page-heading h1 {
+  max-width: 720px;
+}
+
+.agent-surface-page .panel {
+  border-radius: 10px;
+}
+
+.agent-surface-page .panel-head {
+  padding: 20px 22px;
+  background: color-mix(in srgb, var(--paper) 82%, var(--surface));
+}
+
+.agent-surface-page .panel-head h2 {
+  font-size: 17px;
+  letter-spacing: -0.025em;
+}
+
+.agent-surface-page .button-primary,
+.agent-surface-page .button-secondary {
+  border-radius: 6px;
+}
+
+.agent-surface-page .field > .eyebrow {
+  font-size: 10px;
+}
+
+.agent-surface-page input:not([type="checkbox"]),
+.agent-surface-page select,
+.agent-surface-page textarea {
+  border-radius: 6px;
+}
+
+.agent-surface-page details > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+/* Triage: the result and its decision boundary are the dominant surface. */
+.triage-page .triage-safety-ribbon {
+  border: 1px solid color-mix(in srgb, var(--amber) 24%, transparent);
+  margin-bottom: 18px;
+}
+
+.triage-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 24px;
+}
+
+.triage-flow-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+  padding: 16px 14px;
+  border-right: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.triage-flow-step:last-child {
+  border-right: 0;
+}
+
+.triage-flow-step.is-active {
+  background: var(--green-soft);
+  color: var(--foreground);
+}
+
+.triage-flow-step > span {
+  color: var(--green);
+  font: 11px/1.6 var(--mono);
+}
+
+.triage-flow-step strong,
+.triage-flow-step small {
+  display: block;
+}
+
+.triage-flow-step strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.triage-flow-step small {
+  margin-top: 3px;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.triage-layout.triage-workbench {
+  gap: 20px;
+  align-items: stretch;
+}
+
+.triage-workbench > .triage-intake-panel {
+  width: min(360px, 31%);
+  flex-basis: min(360px, 31%);
+  box-shadow: none;
+}
+
+.triage-intake-panel .panel-body {
+  padding: 22px;
+}
+
+.triage-result-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.triage-result-panel {
+  flex: 1;
+  min-height: 420px;
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
+.triage-result-panel.is-current {
+  border-color: color-mix(in srgb, var(--green) 52%, var(--line));
+}
+
+.triage-result-panel.is-stale {
+  border-color: color-mix(in srgb, var(--amber) 52%, var(--line));
+}
+
+.triage-result-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 22px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.triage-result-state > div {
+  min-width: 0;
+}
+
+.triage-result-state strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.triage-stale-note {
+  margin: 18px 22px 0;
+  padding: 12px 14px;
+  border-left: 2px solid var(--amber);
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.triage-dispatch {
+  padding: 24px 22px 28px;
+}
+
+.triage-dispatch > h3 {
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -0.045em;
+}
+
+.triage-dispatch dl {
+  margin-top: 22px;
+}
+
+.triage-dispatch .proposal-boundary {
+  margin-top: 22px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.triage-dispatch .proposal-boundary > div strong {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.triage-dispatch .proposal-boundary > span {
+  display: block;
+  margin: 9px 0;
+  color: var(--green);
+  font-family: var(--mono);
+}
+
+.triage-dispatch .proposal-boundary > p {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.triage-page .principle-note {
+  margin: 0;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+/* Evaluation: keep the measured application run distinct from proof it lacks. */
+.evaluation-stack {
+  display: grid;
+  gap: 20px;
+}
+
+.evaluation-primary-panel {
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
+.evaluation-purpose {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 22px 2px;
+}
+
+.evaluation-purpose > div {
+  max-width: 760px;
+}
+
+.evaluation-purpose p {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.evaluation-purpose .status {
+  flex: 0 0 auto;
+}
+
+.evaluation-primary-panel .generation-bar {
+  padding-top: 18px;
+}
+
+.evaluation-metrics {
+  margin: 18px 22px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.evaluation-metrics .metric:first-child {
+  padding-left: 18px;
+}
+
+.evaluation-record {
+  margin: 20px 22px 22px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.evaluation-record-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.evaluation-record-head > div {
+  min-width: 0;
+}
+
+.evaluation-record-head p {
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.evaluation-record-head small,
+.evaluation-record .experiment-summary small {
+  color: var(--muted);
+  font: 10px/1.6 var(--mono);
+}
+
+.evaluation-record .experiment-summary {
+  padding: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.evaluation-record .experiment-summary p {
+  max-width: 820px;
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.evaluation-record .evaluation-row {
+  padding: 14px 18px;
+}
+
+.evaluation-empty {
+  padding: 0 0 8px;
+}
+
+.evaluation-tools-disclosure,
+.release-disclosure {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.evaluation-tools-disclosure > summary,
+.release-disclosure > summary {
+  justify-content: space-between;
+  gap: 18px;
+  padding: 17px 20px;
+  color: var(--foreground);
+  list-style: none;
+}
+
+.evaluation-tools-disclosure > summary::-webkit-details-marker,
+.release-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.evaluation-tools-disclosure > summary::after,
+.release-disclosure > summary::after {
+  content: "+";
+  flex: 0 0 auto;
+  color: var(--green);
+  font: 16px/1 var(--mono);
+}
+
+.evaluation-tools-disclosure[open] > summary::after,
+.release-disclosure[open] > summary::after {
+  content: "−";
+}
+
+.evaluation-tools-disclosure > summary > span,
+.release-disclosure > summary > span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.evaluation-tools-disclosure > summary strong,
+.release-disclosure > summary span {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.evaluation-tools-disclosure > summary small,
+.release-disclosure > summary small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.evaluation-tools-grid {
+  display: grid;
+  gap: 20px;
+  padding: 0 20px 20px;
+}
+
+.evaluation-tools-grid > .panel {
+  box-shadow: none;
+}
+
+.evaluation-comparison-panel {
+  border-color: color-mix(in srgb, var(--amber) 35%, var(--line));
+}
+
+.evaluation-comparison-panel .challenge-profile-row {
+  margin: 0 24px;
+}
+
+.evaluation-page > .principle-note {
+  margin-top: 20px;
+  background: var(--surface);
+}
+
+/* Release: pipeline and blockers lead; rubric and technical proof follow. */
+.release-page .page-heading {
+  margin-bottom: 22px;
+}
+
+.release-pipeline-panel {
+  margin-bottom: 20px;
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
+.release-proof-intro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 24px 10px;
+}
+
+.release-proof-intro > div {
+  max-width: 800px;
+}
+
+.release-proof-intro h2 {
+  margin: 7px 0 8px;
+  font-size: clamp(22px, 3vw, 34px);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+
+.release-proof-intro p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.release-proof-intro .status {
+  flex: 0 0 auto;
+}
+
+.release-pipeline-panel .challenge-pipeline {
+  padding: 0 24px;
+}
+
+.release-pipeline-panel .challenge-pipeline-row {
+  padding: 17px 0;
+}
+
+.release-blockers {
+  margin: 8px 24px 24px;
+  padding: 16px 18px;
+  border-left: 2px solid var(--amber);
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.release-blockers ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.release-blockers li,
+.release-blockers p {
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.release-brief-panel {
+  margin-bottom: 20px;
+}
+
+.release-board-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.release-side-stack {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.release-side-stack > .panel {
+  min-width: 0;
+}
+
+.release-disclosure > .panel {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.release-reproducibility {
+  margin-top: 20px;
+}
+
+.release-reproducibility > .challenge-command-panel {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.release-page .challenge-hero-copy p {
+  max-width: 820px;
+}
+
+@media (max-width: 1100px) {
+  .triage-workbench > .triage-intake-panel {
+    width: 340px;
+    flex-basis: 340px;
+  }
+
+  .release-board-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 820px) {
+  .triage-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .triage-flow-step:nth-child(2) {
+    border-right: 0;
+  }
+
+  .triage-flow-step:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .triage-workbench > .triage-intake-panel {
+    width: 100%;
+    flex-basis: auto;
+  }
+
+  .evaluation-purpose,
+  .release-proof-intro {
+    display: block;
+  }
+
+  .evaluation-purpose .status,
+  .release-proof-intro .status {
+    display: inline-flex;
+    margin-top: 12px;
+  }
+
+  .evaluation-tools-disclosure > summary,
+  .release-disclosure > summary {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 700px) {
+  .triage-flow {
+    display: block;
+  }
+
+  .triage-flow-step,
+  .triage-flow-step:nth-child(-n + 2) {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .triage-flow-step:last-child {
+    border-bottom: 0;
+  }
+
+  .triage-result-state {
+    display: block;
+    padding: 16px 18px;
+  }
+
+  .triage-result-state .status {
+    margin-top: 10px;
+  }
+
+  .triage-stale-note {
+    margin-left: 18px;
+    margin-right: 18px;
+  }
+
+  .triage-dispatch {
+    padding: 20px 18px 24px;
+  }
+
+  .triage-dispatch .proposal-boundary {
+    padding: 15px;
+  }
+
+  .evaluation-purpose,
+  .evaluation-record,
+  .evaluation-metrics {
+    margin-left: 18px;
+    margin-right: 18px;
+  }
+
+  .evaluation-purpose {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .evaluation-record-head {
+    display: block;
+  }
+
+  .evaluation-record-head .status {
+    margin-top: 12px;
+  }
+
+  .evaluation-tools-grid {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .evaluation-tools-disclosure > summary,
+  .release-disclosure > summary {
+    padding: 16px 18px;
+  }
+
+  .evaluation-tools-disclosure > summary > span {
+    display: block;
+  }
+
+  .evaluation-tools-disclosure > summary small,
+  .release-disclosure > summary small {
+    display: block;
+    margin-top: 5px;
+  }
+
+  .release-pipeline-panel .challenge-pipeline,
+  .release-blockers {
+    margin-left: 18px;
+    margin-right: 18px;
+  }
+
+  .release-pipeline-panel .challenge-pipeline {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .release-blockers {
+    margin-bottom: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-surface-page .triage-result-panel,
+  .agent-surface-page .evaluation-primary-panel,
+  .agent-surface-page .release-pipeline-panel {
+    box-shadow: none;
+  }
+}
+
+/* Match the shared layout's stacked breakpoint; intake must fill its new row. */
+@media (max-width: 1000px) {
+  .triage-workbench > .triage-intake-panel {
+    width: 100%;
+    flex-basis: auto;
+  }
+}

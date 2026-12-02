@@ -22,13 +22,26 @@ import "./AgentReplay.css";
 
 export function AgentReplay({
   onOpenWorkspace,
+  visible = true,
 }: {
   onOpenWorkspace: () => void;
+  visible?: boolean;
 }) {
   const [stage, setStage] = useState(0);
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    if (!visible) setPlaying(false);
+  }, [visible]);
+  useEffect(() => {
+    const pauseIfHidden = () => {
+      if (document.hidden) setPlaying(false);
+    };
+    document.addEventListener("visibilitychange", pauseIfHidden);
+    return () =>
+      document.removeEventListener("visibilitychange", pauseIfHidden);
+  }, []);
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => {
@@ -56,9 +69,13 @@ export function AgentReplay({
   }
   function play() {
     setStarted(true);
-    if (stage === finalReplayStage) setStage(0);
+    if (stage === finalReplayStage) {
+      setStage(0);
+      setPlaying(!reduced);
+      return;
+    }
     if (reduced) {
-      setStage(nextReplayStage);
+      if (started) setStage(nextReplayStage);
       return;
     }
     setPlaying(previous => !previous);
@@ -242,7 +259,11 @@ export function AgentReplay({
               <Play size={16} fill="currentColor" />
             )}
             {reduced
-              ? "Next replay step"
+              ? stage === finalReplayStage
+                ? "Restart replay"
+                : !started
+                  ? "Start step-by-step demo"
+                  : "Next replay step"
               : playing
                 ? "Pause replay"
                 : !started

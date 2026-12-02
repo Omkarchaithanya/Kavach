@@ -36,6 +36,7 @@ import { TwinWorld } from "@/components/TwinWorld";
 import { recoveryEvidencePacket } from "@shared/evidence";
 import type { RecoveryRun } from "@shared/recoveryRun";
 import { BoundedRecovery } from "@/components/BoundedRecovery";
+import { RecoveryActivity } from "@/components/RecoveryActivity";
 
 const initialConfig: SimulatorConfig = {
   committed: true,
@@ -333,25 +334,33 @@ export default function Recovery() {
         )}
       </section>
 
-      <IntentCompiler
-        state={state}
-        token={token}
-        engine={engine}
-        disabled={!!busy}
-        onApply={async (quantity, stateVersion) => {
-          if (!state || busy)
-            throw new Error("Session is unavailable or busy.");
-          setBusy("confirm-intent");
-          try {
-            setState(
-              await api.revise(state.sessionId, quantity, token, stateVersion)
-            );
-            setDesks(quantity);
-          } finally {
-            setBusy(null);
-          }
-        }}
-      />
+      <details className="workspace-tool-disclosure">
+        <summary>
+          <span>Revise in natural language</span>
+          <small>Optional intent compiler · confirmation required</small>
+        </summary>
+        <IntentCompiler
+          state={state}
+          token={token}
+          engine={engine}
+          disabled={!!busy}
+          onApply={async (quantity, stateVersion) => {
+            if (!state || busy)
+              throw new Error("Session is unavailable or busy.");
+            setBusy("confirm-intent");
+            try {
+              setState(
+                await api.revise(state.sessionId, quantity, token, stateVersion)
+              );
+              setDesks(quantity);
+            } finally {
+              setBusy(null);
+            }
+          }}
+        />
+      </details>
+
+      <RecoveryActivity state={state} busy={busy} />
 
       <div className="recovery-workspace">
         <section

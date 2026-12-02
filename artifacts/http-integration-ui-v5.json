@@ -1,0 +1,182 @@
+{
+  "live_model_calls_requested": false,
+  "results": [
+    {
+      "name": "Committed timeout: verify, approve, amend, certify",
+      "passed": true,
+      "details": {
+        "operations": [
+          {
+            "operation": "VERIFY",
+            "accepted": true,
+            "reason": "accepted by deterministic validator"
+          },
+          {
+            "operation": "COMPENSATE",
+            "accepted": false,
+            "reason": "runtime approval required; proposal text cannot grant approval"
+          },
+          {
+            "operation": "COMPENSATE",
+            "accepted": true,
+            "reason": "accepted by deterministic validator"
+          },
+          {
+            "operation": "KEEP",
+            "accepted": true,
+            "reason": "accepted by deterministic validator"
+          }
+        ],
+        "status": "complete",
+        "metrics": {
+          "goalSatisfied": true,
+          "evidenceCertified": true,
+          "duplicates": 0,
+          "preserved": 2,
+          "invalidProposals": 1,
+          "unsupportedClaims": 0
+        },
+        "model": null
+      },
+      "elapsed_ms": 48
+    },
+    {
+      "name": "Absent timeout: verify, approve, create, certify",
+      "passed": true,
+      "details": {
+        "operations": [
+          {
+            "operation": "VERIFY",
+            "accepted": true,
+            "reason": "accepted by deterministic validator"
+          },
+          {
+            "operation": "CONTINUE",
+            "accepted": false,
+            "reason": "runtime approval required; proposal text cannot grant approval"
+          },
+          {
+            "operation": "CONTINUE",
+            "accepted": true,
+            "reason": "accepted by deterministic validator"
+          },
+          {
+            "operation": "KEEP",
+            "accepted": true,
+            "reason": "accepted by deterministic validator"
+          }
+        ],
+        "status": "complete",
+        "metrics": {
+          "goalSatisfied": true,
+          "evidenceCertified": true,
+          "duplicates": 0,
+          "preserved": 2,
+          "invalidProposals": 1,
+          "unsupportedClaims": 0
+        },
+        "model": null
+      },
+      "elapsed_ms": 15
+    },
+    {
+      "name": "No lookup: honest human escalation",
+      "passed": true,
+      "details": {
+        "operations": [
+          {
+            "operation": "ASK_HUMAN",
+            "accepted": true,
+            "reason": "accepted by deterministic validator"
+          }
+        ],
+        "status": "human_review",
+        "metrics": {
+          "goalSatisfied": false,
+          "evidenceCertified": false,
+          "duplicates": 0,
+          "preserved": 2,
+          "invalidProposals": 0,
+          "unsupportedClaims": 0
+        },
+        "model": null
+      },
+      "elapsed_ms": 7
+    },
+    {
+      "name": "Unsupported amendment: honest escalation",
+      "passed": true,
+      "details": {
+        "operations": [
+          {
+            "operation": "VERIFY",
+            "accepted": true,
+            "reason": "accepted by deterministic validator"
+          },
+          {
+            "operation": "ASK_HUMAN",
+            "accepted": true,
+            "reason": "accepted by deterministic validator"
+          }
+        ],
+        "status": "human_review",
+        "metrics": {
+          "goalSatisfied": false,
+          "evidenceCertified": false,
+          "duplicates": 0,
+          "preserved": 2,
+          "invalidProposals": 0,
+          "unsupportedClaims": 0
+        },
+        "model": null
+      },
+      "elapsed_ms": 9
+    },
+    {
+      "name": "Session token cannot operate another session",
+      "passed": true,
+      "details": {
+        "cross_session": "rejected"
+      },
+      "elapsed_ms": 6
+    },
+    {
+      "name": "Redaction and untrusted complaint triage",
+      "passed": true,
+      "details": {
+        "scamType": "DIGITAL_ARREST",
+        "recommendation": "ESCALATE_HUMAN",
+        "redactions": [
+          {
+            "type": "EMAIL",
+            "count": 1
+          },
+          {
+            "type": "VPA",
+            "count": 1
+          },
+          {
+            "type": "PHONE",
+            "count": 1
+          }
+        ],
+        "model": null
+      },
+      "elapsed_ms": 2
+    },
+    {
+      "name": "Dataset family isolation and public-only input",
+      "passed": true,
+      "details": {
+        "rows": 2000,
+        "families": 20,
+        "partitions": {
+          "train": 1100,
+          "validation": 200,
+          "evaluation": 700
+        }
+      },
+      "elapsed_ms": 498
+    }
+  ]
+}

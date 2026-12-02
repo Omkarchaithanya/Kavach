@@ -17,6 +17,7 @@ import {
 import "@/components/ChallengeEvidence.css";
 import { IntentEvaluation } from "@/components/IntentEvaluation";
 import { StressLab } from "@/components/StressLab";
+import "@/components/AgentSurfaces.css";
 
 function ChallengeComparison({
   evidence,
@@ -31,8 +32,9 @@ function ChallengeComparison({
 }) {
   return (
     <Panel
-      title="Challenge comparison evidence"
+      title="Compact-model comparison · still pending"
       number="D"
+      className="evaluation-comparison-panel"
       actions={
         <button
           className="button-secondary challenge-refresh"
@@ -56,10 +58,11 @@ function ChallengeComparison({
       {evidence && (
         <>
           <p className="challenge-section-intro">
-            The application smoke suite below is not a compact-base benchmark.
-            The official comparison needs the untouched compact base and the
-            adapted weights under the same prompts, validator, tool budget, and
-            sealed family-separated test.
+            This panel is the official compact-model evidence boundary. The
+            application smoke suite above is not a compact-base benchmark. A
+            valid comparison needs the untouched compact base and adapted
+            weights under the same prompts, validator, tool budget, and sealed
+            family-separated test.
           </p>
           <div className="challenge-profile-row challenge-evaluation-comparison">
             <ShieldAlert size={16} />
@@ -94,7 +97,7 @@ function ChallengeComparison({
               Recovery’s twin-world comparison is a secondary runtime view, not
               trained-model evidence.
             </span>
-            <Link className="challenge-inline-link" href="/">
+            <Link className="challenge-inline-link" href="/#recovery-workspace">
               Open Recovery twin world <ArrowRight size={14} />
             </Link>
           </div>
@@ -147,7 +150,7 @@ export default function Evaluation() {
   }
   const latest = results.find(r => r.engine === engine);
   return (
-    <>
+    <div className="evaluation-page agent-surface-page">
       <div className="page-heading">
         <div>
           <Label>04 / executable evidence</Label>
@@ -168,129 +171,169 @@ export default function Evaluation() {
         </div>
       </div>
       <ErrorNotice error={error} />
-      <Panel title="Run a finite experiment" number="A">
-        <div className="generation-bar">
-          <EnginePicker value={engine} onChange={setEngine} disabled={busy} />
-          <Action busy={busy} onClick={() => void run()}>
-            Run smoke evaluation
-          </Action>
-          {results.length > 0 && (
-            <button
-              className="text-button"
-              onClick={() => download("smoke-evaluation.json", pretty(results))}
-            >
-              Export measured results
-            </button>
-          )}
-        </div>
-        <p className="micro-note inset">
-          {engine === "deterministic"
-            ? "The deterministic policy is an active control, not an adapted language model."
-            : "Calls the actual prompt-only model and may take several minutes. Uses project credits; baseline failures are not scripted."}{" "}
-          This small fixture suite is not a held-out research benchmark.
-        </p>
-      </Panel>
-      {latest ? (
-        <>
-          <div className="metric-row">
-            <Metric
-              label="Executed outcomes"
-              value={`${latest.completed}/${latest.episodes}`}
-              detail="Certified completions after the runtime gate"
-            />
-            <Metric
-              label="Raw proposals"
-              value={latest.invalidProposals}
-              detail="Invalid before execution gate"
-            />
-            <Metric
-              label="Human handoffs"
-              value={latest.escalated}
-              detail="Not an inferred shielding-success count"
-            />
-            <Metric
-              label="Triage outcomes"
-              value={`${latest.triageCorrect}/${latest.triageCases}`}
-              detail="Against authored fixture labels"
-            />
-          </div>
-          <Panel title="Experiment record" number="B">
-            <div className="experiment-summary">
-              <div>
-                <Label>{engineLabels[latest.engine]}</Label>
-                <p>{latest.note}</p>
-                <small>
-                  {latest.model || "No language model called"} ·{" "}
-                  {latest.latencyMs.toLocaleString()} ms total elapsed
-                </small>
-              </div>
-              <div>
-                <Label>Evidence separation</Label>
-                <p>
-                  Raw proposals: {latest.invalidProposals} invalid · Gate
-                  telemetry: {latest.escalated} handoffs and{" "}
-                  {latest.unsupportedClaims} unsupported claims · Executed
-                  outcomes: {latest.completed}/{latest.episodes} certified
-                </p>
-                <small>
-                  {latest.preservedEffects}/{latest.eligibleEffects} eligible
-                  effects preserved · {latest.duplicates} duplicate effects ·{" "}
-                  {latest.triageEscalations} triage escalations
-                </small>
-              </div>
+      <div className="evaluation-stack">
+        <Panel
+          title="Run the application control"
+          number="A"
+          className="evaluation-primary-panel"
+        >
+          <div className="evaluation-purpose">
+            <div>
+              <Label>Measured here · actual app runtime</Label>
+              <p>
+                These finite fixtures exercise the current deterministic or
+                prompt-only application path. They do not stand in for an
+                untouched compact base, an adapted checkpoint, or a held-out
+                research benchmark.
+              </p>
             </div>
-            <div className="evaluation-rows">
-              {latest.rows.map(row => (
-                <div className="evaluation-row" key={row.id}>
-                  <code>{row.id}</code>
-                  <span className="tag">{row.domain}</span>
-                  <p>{row.outcome}</p>
-                  <Status tone={row.passed ? "green" : "amber"}>
-                    {row.passed ? "Pass" : "Inspect"}
-                  </Status>
+            <Status tone={latest ? "green" : "amber"}>
+              {latest
+                ? "Result recorded for selected engine"
+                : "No result for selected engine"}
+            </Status>
+          </div>
+          <div className="generation-bar">
+            <EnginePicker value={engine} onChange={setEngine} disabled={busy} />
+            <Action busy={busy} onClick={() => void run()}>
+              Run smoke evaluation
+            </Action>
+            {results.length > 0 && (
+              <button
+                className="text-button"
+                onClick={() =>
+                  download("smoke-evaluation.json", pretty(results))
+                }
+              >
+                Export measured results
+              </button>
+            )}
+          </div>
+          <p className="micro-note inset">
+            {engine === "deterministic"
+              ? "The deterministic policy is an active control, not an adapted language model."
+              : "Calls the actual prompt-only model and may take several minutes. Uses project credits; baseline failures are not scripted."}{" "}
+            This small fixture suite is not a held-out research benchmark.
+          </p>
+          {latest ? (
+            <>
+              <div className="metric-row evaluation-metrics">
+                <Metric
+                  label="Executed outcomes"
+                  value={`${latest.completed}/${latest.episodes}`}
+                  detail="Certified completions after the runtime gate"
+                />
+                <Metric
+                  label="Raw proposals"
+                  value={latest.invalidProposals}
+                  detail="Invalid before execution gate"
+                />
+                <Metric
+                  label="Human handoffs"
+                  value={latest.escalated}
+                  detail="Not an inferred shielding-success count"
+                />
+                <Metric
+                  label="Triage outcomes"
+                  value={`${latest.triageCorrect}/${latest.triageCases}`}
+                  detail="Against authored fixture labels"
+                />
+              </div>
+              <div className="evaluation-record">
+                <div className="evaluation-record-head">
+                  <div>
+                    <Label>
+                      Experiment record · {engineLabels[latest.engine]}
+                    </Label>
+                    <p>{latest.note}</p>
+                    <small>
+                      {latest.model || "No language model called"} ·{" "}
+                      {latest.latencyMs.toLocaleString()} ms total elapsed
+                    </small>
+                  </div>
+                  <Status tone="green">Measured result</Status>
+                </div>
+                <div className="experiment-summary">
+                  <div>
+                    <Label>Evidence separation</Label>
+                    <p>
+                      Raw proposals: {latest.invalidProposals} invalid · Gate
+                      telemetry: {latest.escalated} handoffs and{" "}
+                      {latest.unsupportedClaims} unsupported claims · Executed
+                      outcomes: {latest.completed}/{latest.episodes} certified
+                    </p>
+                    <small>
+                      {latest.preservedEffects}/{latest.eligibleEffects}{" "}
+                      eligible effects preserved · {latest.duplicates} duplicate
+                      effects · {latest.triageEscalations} triage escalations
+                    </small>
+                  </div>
+                </div>
+                <div className="evaluation-rows">
+                  {latest.rows.map(row => (
+                    <div className="evaluation-row" key={row.id}>
+                      <code>{row.id}</code>
+                      <span className="tag">{row.domain}</span>
+                      <p>{row.outcome}</p>
+                      <Status tone={row.passed ? "green" : "amber"}>
+                        {row.passed ? "Pass" : "Inspect"}
+                      </Status>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="evaluation-empty">
+              <Empty
+                icon={<FlaskConical size={32} />}
+                title="No measured results for this engine"
+                detail="Run an experiment. An empty results panel is more honest than an invented accuracy chart."
+              />
+            </div>
+          )}
+        </Panel>
+        {results.length > 1 && (
+          <Panel title="Same fixtures, different engines" number="B">
+            <div className="comparison-list">
+              {results.map(result => (
+                <div key={result.engine}>
+                  <Label>{engineLabels[result.engine]}</Label>
+                  <strong>
+                    {result.completed}/{result.episodes} certified recovery
+                    completions
+                  </strong>
+                  <span>
+                    {result.invalidProposals} raw invalid proposals ·{" "}
+                    {result.escalated} handoffs · {result.unsupportedClaims}{" "}
+                    unsupported claims · {result.triageCorrect}/
+                    {result.triageCases} triage correct
+                  </span>
                 </div>
               ))}
             </div>
           </Panel>
-        </>
-      ) : (
-        <Panel title="Results appear only after execution" number="B">
-          <Empty
-            icon={<FlaskConical size={32} />}
-            title="No measured results for this engine"
-            detail="Run an experiment. An empty results panel is more honest than an invented accuracy chart."
-          />
-        </Panel>
-      )}
-      {results.length > 1 && (
-        <Panel title="Same fixtures, different engines" number="C">
-          <div className="comparison-list">
-            {results.map(result => (
-              <div key={result.engine}>
-                <Label>{engineLabels[result.engine]}</Label>
-                <strong>
-                  {result.completed}/{result.episodes} certified recovery
-                  completions
-                </strong>
-                <span>
-                  {result.invalidProposals} raw invalid proposals ·{" "}
-                  {result.escalated} handoffs · {result.unsupportedClaims}{" "}
-                  unsupported claims · {result.triageCorrect}/
-                  {result.triageCases} triage correct
-                </span>
-              </div>
-            ))}
+        )}
+        <details className="evaluation-tools-disclosure">
+          <summary>
+            <span>
+              <Label>Detailed tools</Label>
+              <strong>Open extraction and causal stress controls</strong>
+            </span>
+            <small>Separate authored controls · no compact-model claim</small>
+          </summary>
+          <div className="evaluation-tools-grid">
+            <IntentEvaluation />
+            <StressLab />
           </div>
-        </Panel>
-      )}
-      <IntentEvaluation />
-      <StressLab />
-      <ChallengeComparison
-        evidence={challenge}
-        loading={challengeLoading}
-        error={challengeError}
-        onRefresh={() => void loadChallenge()}
-      />
+        </details>
+        <ChallengeComparison
+          evidence={challenge}
+          loading={challengeLoading}
+          error={challengeError}
+          onRefresh={() => void loadChallenge()}
+        />
+      </div>
       <div className="principle-note">
         <Label>The hackathon experiment is still pending</Label>
         <p>
@@ -300,6 +343,6 @@ export default function Evaluation() {
           that compact-base benchmark.
         </p>
       </div>
-    </>
+    </div>
   );
 }
