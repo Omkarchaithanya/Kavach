@@ -111,3 +111,13 @@ temp/
 
 # Manus version file (auto-generated, not part of source)
 client/public/__manus__/version.json
+
+# Private frozen intent evaluation: hashes/IDs only may be committed
+/eval/frozen-intent-300.jsonl
+/eval/private/
+/eval/*predictions*.jsonl
+/eval/*outputs*.jsonl
+/eval/runner-outputs/
+/notebooks/private-input*.zip
+**/__pycache__/
+*.pyc
