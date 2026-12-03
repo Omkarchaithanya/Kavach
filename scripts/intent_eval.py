@@ -224,6 +224,7 @@ def load_frozen(root: str | Path) -> tuple[dict[str, Any], list[dict[str, Any]],
             raise EvaluationError(split + " screen IDs mismatch")
         screens.append(screen)
     leakage_check(rows, screens[0], screens[1], contract)
+    leakage_check(screens[1], screens[0], [], contract)
     return manifest, rows, contract
 
 

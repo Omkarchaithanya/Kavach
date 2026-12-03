@@ -121,3 +121,6 @@ client/public/__manus__/version.json
 /notebooks/private-input*.zip
 **/__pycache__/
 *.pyc
+# Nested or interrupted inference outputs also remain private
+/eval/**/*predictions*.jsonl*
+/eval/**/*outputs*.jsonl*
