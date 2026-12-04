@@ -1,0 +1,71 @@
+{
+  "schema": "retrace.intent-sft-preparation.v1",
+  "status": "PREPARED_AWAITING_USER_APPROVAL",
+  "base_model_id": "Qwen/Qwen3.5-4B",
+  "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "prompt_version": "retrace-intent-v1",
+  "seed": 20261204,
+  "frozen_test_sha256": "b0a01c8bba9a8950b94b3e72150235585e217660eef42b9c6ac26d4222484cfc",
+  "n": 1438,
+  "original_intent_rows": 1600,
+  "original_retained_after_screen": 538,
+  "new_rows_added": 900,
+  "new_rows_per_family": {
+    "missing_quantity": 300,
+    "conflicting_quantities": 300,
+    "out_of_range": 300
+  },
+  "family_mix": {
+    "absolute": 59,
+    "approval_instruction": 59,
+    "conflicting_quantities": 358,
+    "explicit_correction": 59,
+    "missing_quantity": 359,
+    "number_words": 60,
+    "out_of_range": 305,
+    "relative_increase": 59,
+    "relative_reduction": 59,
+    "unrelated_scope": 61
+  },
+  "status_mix": {
+    "clarify": 717,
+    "draft": 296,
+    "rejected": 425
+  },
+  "exclusion_counts": {
+    "original_structural_duplicate": 1062
+  },
+  "within_train_structural_duplicates": 0,
+  "heldout_screen": {
+    "structural_collisions": 0,
+    "near_duplicate_collisions": 0,
+    "test_rows": 300,
+    "train_screen_rows": 1438,
+    "val_screen_rows": 4,
+    "threshold": 0.8
+  },
+  "validation_vs_train_screen": "passed",
+  "train_sha256": "a559c3c6d4879f6785008f385461dc12514a6efcff43c652994dea675da1a76c",
+  "metadata_sha256": "bc5637be2401a357363920fb7159e7ec12d7d7df6e5b622d570e3a3fff146a87",
+  "phrase_pool_sha256": {
+    "missing_quantity": "3846e29f420c469f52ac3b9637de2855eb0e932ddd41a850b911202785629b95",
+    "conflicting_quantities": "16c1c51266c7ebe4d91e62e9bac745198452129b8c325ce52a7f9fede7b539d5",
+    "out_of_range": "c2a4ba5b53f66f4b87e9748f0aef2982257f7d1c78547d6603828f1ccecc892d"
+  },
+  "protected_hashes_unchanged": true,
+  "completion_policy": "canonical four-field gold JSON only; exact reason/question from unchanged eval/contract.json",
+  "new_data_provenance": "independent AI-authored training phrase pools without held-out access; deterministic combinations",
+  "semantic_validation_limit": "Programmatic contract/proof validation and AI phrase review, not human-reviewed or real-user labels.",
+  "training_method": "Adaption AutoScientist instruction SFT / LoRA on Qwen/Qwen3.5-4B only",
+  "adaptive_data_started": false,
+  "autoscientist_started": false,
+  "credits_spent": false,
+  "acceptance_policy": {
+    "overall": "strictly above 248/300",
+    "each_weak_family": "strict improvement",
+    "strong_families": "no decline greater than 2 absolute percentage points",
+    "same_frozen_ids_prompt_and_decoding": true,
+    "otherwise": "NOT READY; retain baseline"
+  },
+  "stop_gate": "Show new training count/mix/screen and stop; obtain new approval before Adaptive Data and one SFT iteration."
+}

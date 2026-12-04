@@ -1,9 +1,9 @@
 # Kavach — RETRACE intent compiler
-**Status: NOT READY — untouched-base GPU inference has not executed.**
+**Status: NOT READY — no tuned Adaption checkpoint has been produced and rescored.**
 Problem/user: procurement planners need desk revisions resolved without changing chairs or delivery or granting execution authority.
 Task: `retrace-intent-v1`; exact untouched baseline: `Qwen/Qwen3.5-4B`.
 Primary metric: canonical exact match over every frozen row; n: **300**, produced by `scripts/freeze_intent_eval.py`.
-Base score: not measured; tuned score: not measured; absolute/relative delta: not measured.
+Base score: **248/300 in both fresh-process runs**, scored by `scripts/intent_eval.py`; tuned score and absolute/relative delta: not measured.
 Hugging Face weights: not released; no model URL exists.
 Kaggle weights/dataset: not released; no release URL exists.
 
@@ -17,7 +17,7 @@ python3 scripts/reproduce_intent_baseline.py --root /path/to/private-bundle --ou
 
 This performs two fresh-process runs of the exact untouched weights and prints both deterministic score tables. It saves every raw response, model/tokenizer/weight receipts, per-family diagnostics and a repeatability report. It exits nonzero if a run fails or repeated raw output/evidence differs. It does not train, use Adaption offline, or publish anything.
 
-Use the [code-only Kaggle notebook](notebooks/retrace_qwen_baseline.ipynb) and [private Kaggle instructions](notebooks/KAGGLE_BASELINE.md). The notebook has an explicit execution switch that is off by default. It is prepared, not uploaded or GPU-tested. Privacy is an account setting, not a property the IPYNB can enforce.
+The authorized private Kaggle baseline has already completed; **do not rerun it for training preparation**. See [EVAL.md](EVAL.md) and the [aggregate baseline receipt](artifacts/baseline/qwen-untouched-20261204.json). The [code-only notebook](notebooks/retrace_qwen_baseline.ipynb) remains off by default for reproducibility; no frozen cases, raw predictions or notebook outputs are committed. Privacy is an account setting, not a property the IPYNB can enforce.
 
 ## Limitations and outstanding evidence
 

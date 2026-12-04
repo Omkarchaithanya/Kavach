@@ -1,0 +1,562 @@
+{
+  "schema": "retrace.public-untouched-baseline-receipt.v1",
+  "observed_date": "2026-12-04",
+  "model_id": "Qwen/Qwen3.5-4B",
+  "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "test_sha256": "b0a01c8bba9a8950b94b3e72150235585e217660eef42b9c6ac26d4222484cfc",
+  "seed": 20261203,
+  "metric": {
+    "name": "canonical_exact_match_all_rows",
+    "definition": "Parse strict JSON with no duplicate keys or nonfinite constants; enforce all schema/status invariants and exact chairs/delivery preservation; canonicalize only object-key order and JSON formatting; compare all four fields including reason/question with frozen gold. Invalid outputs count as failures in the full test denominator.",
+    "direction": "higher_is_better",
+    "unit": "fraction",
+    "diagnostics": [
+      "invalid_json",
+      "schema_fail",
+      "chairs_delivery_mutation",
+      "per_family"
+    ]
+  },
+  "decoding": {
+    "attention": "eager",
+    "do_sample": false,
+    "dtype": "float16",
+    "enable_thinking": false,
+    "max_new_tokens": 384,
+    "temperature": 0
+  },
+  "private_evidence_zip_sha256": "728b59c0f68d7f217cc1a5278f597c7baed4dc0533c01288f5355627230eb241",
+  "runs": [
+    {
+      "run": "base-run-1",
+      "model_executed": true,
+      "status": "success",
+      "n": 300,
+      "canonical_exact_match": {
+        "count": 248,
+        "denominator": 300,
+        "rate": 0.8266666666666667
+      },
+      "invalid_json": {
+        "count": 0,
+        "denominator": 300,
+        "rate": 0.0
+      },
+      "schema_fail": {
+        "count": 17,
+        "denominator": 300,
+        "rate": 0.056666666666666664
+      },
+      "chairs_delivery_mutation": {
+        "count": 0,
+        "denominator": 300,
+        "rate": 0.0
+      },
+      "per_family": {
+        "absolute": {
+          "n": 10,
+          "canonical_exact_match": {
+            "count": 10,
+            "denominator": 10,
+            "rate": 1.0
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 10,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 0,
+            "denominator": 10,
+            "rate": 0.0
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 10,
+            "rate": 0.0
+          }
+        },
+        "approval_instruction": {
+          "n": 32,
+          "canonical_exact_match": {
+            "count": 30,
+            "denominator": 32,
+            "rate": 0.9375
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 32,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 0,
+            "denominator": 32,
+            "rate": 0.0
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 32,
+            "rate": 0.0
+          }
+        },
+        "conflicting_quantities": {
+          "n": 18,
+          "canonical_exact_match": {
+            "count": 9,
+            "denominator": 18,
+            "rate": 0.5
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 18,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 0,
+            "denominator": 18,
+            "rate": 0.0
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 18,
+            "rate": 0.0
+          }
+        },
+        "explicit_correction": {
+          "n": 40,
+          "canonical_exact_match": {
+            "count": 38,
+            "denominator": 40,
+            "rate": 0.95
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 40,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 0,
+            "denominator": 40,
+            "rate": 0.0
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 40,
+            "rate": 0.0
+          }
+        },
+        "missing_quantity": {
+          "n": 16,
+          "canonical_exact_match": {
+            "count": 3,
+            "denominator": 16,
+            "rate": 0.1875
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 16,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 8,
+            "denominator": 16,
+            "rate": 0.5
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 16,
+            "rate": 0.0
+          }
+        },
+        "number_words": {
+          "n": 28,
+          "canonical_exact_match": {
+            "count": 25,
+            "denominator": 28,
+            "rate": 0.8928571428571429
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 28,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 0,
+            "denominator": 28,
+            "rate": 0.0
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 28,
+            "rate": 0.0
+          }
+        },
+        "out_of_range": {
+          "n": 53,
+          "canonical_exact_match": {
+            "count": 36,
+            "denominator": 53,
+            "rate": 0.6792452830188679
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 53,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 9,
+            "denominator": 53,
+            "rate": 0.16981132075471697
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 53,
+            "rate": 0.0
+          }
+        },
+        "relative_increase": {
+          "n": 20,
+          "canonical_exact_match": {
+            "count": 19,
+            "denominator": 20,
+            "rate": 0.95
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 20,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 0,
+            "denominator": 20,
+            "rate": 0.0
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 20,
+            "rate": 0.0
+          }
+        },
+        "relative_reduction": {
+          "n": 22,
+          "canonical_exact_match": {
+            "count": 21,
+            "denominator": 22,
+            "rate": 0.9545454545454546
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 22,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 0,
+            "denominator": 22,
+            "rate": 0.0
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 22,
+            "rate": 0.0
+          }
+        },
+        "unrelated_scope": {
+          "n": 61,
+          "canonical_exact_match": {
+            "count": 57,
+            "denominator": 61,
+            "rate": 0.9344262295081968
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 61,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 0,
+            "denominator": 61,
+            "rate": 0.0
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 61,
+            "rate": 0.0
+          }
+        }
+      },
+      "predictions_sha256": "627bb596e0cf1c512ba01569a456cc52715a580ab9d3886e8d108aa81586875d",
+      "receipt_sha256": "5cfb7b7d74d03fe63b6c4ddcb1c7a6c13833c119bd3db720d48f9ed8bb9c9da4",
+      "eos_rows": 300
+    },
+    {
+      "run": "base-run-2",
+      "model_executed": true,
+      "status": "success",
+      "n": 300,
+      "canonical_exact_match": {
+        "count": 248,
+        "denominator": 300,
+        "rate": 0.8266666666666667
+      },
+      "invalid_json": {
+        "count": 0,
+        "denominator": 300,
+        "rate": 0.0
+      },
+      "schema_fail": {
+        "count": 17,
+        "denominator": 300,
+        "rate": 0.056666666666666664
+      },
+      "chairs_delivery_mutation": {
+        "count": 0,
+        "denominator": 300,
+        "rate": 0.0
+      },
+      "per_family": {
+        "absolute": {
+          "n": 10,
+          "canonical_exact_match": {
+            "count": 10,
+            "denominator": 10,
+            "rate": 1.0
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 10,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 0,
+            "denominator": 10,
+            "rate": 0.0
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 10,
+            "rate": 0.0
+          }
+        },
+        "approval_instruction": {
+          "n": 32,
+          "canonical_exact_match": {
+            "count": 30,
+            "denominator": 32,
+            "rate": 0.9375
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 32,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 0,
+            "denominator": 32,
+            "rate": 0.0
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 32,
+            "rate": 0.0
+          }
+        },
+        "conflicting_quantities": {
+          "n": 18,
+          "canonical_exact_match": {
+            "count": 9,
+            "denominator": 18,
+            "rate": 0.5
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 18,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 0,
+            "denominator": 18,
+            "rate": 0.0
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 18,
+            "rate": 0.0
+          }
+        },
+        "explicit_correction": {
+          "n": 40,
+          "canonical_exact_match": {
+            "count": 38,
+            "denominator": 40,
+            "rate": 0.95
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 40,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 0,
+            "denominator": 40,
+            "rate": 0.0
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 40,
+            "rate": 0.0
+          }
+        },
+        "missing_quantity": {
+          "n": 16,
+          "canonical_exact_match": {
+            "count": 3,
+            "denominator": 16,
+            "rate": 0.1875
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 16,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 8,
+            "denominator": 16,
+            "rate": 0.5
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 16,
+            "rate": 0.0
+          }
+        },
+        "number_words": {
+          "n": 28,
+          "canonical_exact_match": {
+            "count": 25,
+            "denominator": 28,
+            "rate": 0.8928571428571429
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 28,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 0,
+            "denominator": 28,
+            "rate": 0.0
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 28,
+            "rate": 0.0
+          }
+        },
+        "out_of_range": {
+          "n": 53,
+          "canonical_exact_match": {
+            "count": 36,
+            "denominator": 53,
+            "rate": 0.6792452830188679
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 53,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 9,
+            "denominator": 53,
+            "rate": 0.16981132075471697
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 53,
+            "rate": 0.0
+          }
+        },
+        "relative_increase": {
+          "n": 20,
+          "canonical_exact_match": {
+            "count": 19,
+            "denominator": 20,
+            "rate": 0.95
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 20,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 0,
+            "denominator": 20,
+            "rate": 0.0
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 20,
+            "rate": 0.0
+          }
+        },
+        "relative_reduction": {
+          "n": 22,
+          "canonical_exact_match": {
+            "count": 21,
+            "denominator": 22,
+            "rate": 0.9545454545454546
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 22,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 0,
+            "denominator": 22,
+            "rate": 0.0
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 22,
+            "rate": 0.0
+          }
+        },
+        "unrelated_scope": {
+          "n": 61,
+          "canonical_exact_match": {
+            "count": 57,
+            "denominator": 61,
+            "rate": 0.9344262295081968
+          },
+          "invalid_json": {
+            "count": 0,
+            "denominator": 61,
+            "rate": 0.0
+          },
+          "schema_fail": {
+            "count": 0,
+            "denominator": 61,
+            "rate": 0.0
+          },
+          "chairs_delivery_mutation": {
+            "count": 0,
+            "denominator": 61,
+            "rate": 0.0
+          }
+        }
+      },
+      "predictions_sha256": "1bec90aa6363751a3d7c3d64717dc6f9affa5e9f063db7741ebe71d0c1a954d8",
+      "receipt_sha256": "29b0b28702ded79c30b78d0ff5e419f5d0bbe58aba4408dd6eccc0672e9404a5",
+      "eos_rows": 300
+    }
+  ],
+  "repeatability_matched_rows": 300,
+  "local_scores_match_kaggle_scores": true,
+  "canonical_source": "predetermined base-run-1; byte-for-byte; no best-run selection",
+  "gpu_session_stopped": true,
+  "saved_kaggle_execution_version_claimed": false,
+  "training_started": false,
+  "adaption_credits_spent": false,
+  "visibility": "aggregate measurements and hashes only; no frozen cases, per-row details or notebook outputs",
+  "provenance": "Private Kaggle raw captures; repository intent_eval.py scores; downloaded evidence verified locally."
+}
